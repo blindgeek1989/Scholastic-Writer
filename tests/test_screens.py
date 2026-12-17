@@ -50,7 +50,10 @@ class PanelTests(unittest.TestCase):
 	def setUp(self):
 		import scholastic_writing as appmod
 		SPOKEN.clear()
-		appmod.settings_path = lambda: pathlib.Path("/tmp/claude-sw-test/settings.json")
+		test_dir = pathlib.Path("/tmp/claude-sw-test")
+		for name in ("settings.json", "bibliography.json"):
+			(test_dir / name).unlink(missing_ok=True)
+		appmod.settings_path = lambda: test_dir / "settings.json"
 		self.frame = appmod.MainFrame()
 		self.frame.announce = SPOKEN.append
 		self.panel = self.frame.panel
@@ -79,8 +82,12 @@ class PanelTests(unittest.TestCase):
 		order = focusable_order(self.panel)
 		names = [n for _c, n in order]
 		self.assertEqual(names[:3], ["Category:", "Citation style:", "Source type:"])
-		self.assertTrue(names[3].startswith("Authors, required"))
-		self.assertIn("Generate citation", names)
+		self.assertTrue(names[3].startswith("DOI or ISBN to look up"))
+		self.assertEqual(names[4], "Look up")
+		self.assertTrue(names[5].startswith("Authors, required"))
+		gen = names.index("Generate citation")
+		self.assertEqual(names[gen:gen + 4], ["Generate citation", "Fix title case", "Clear fields", "Add to bibliography"])
+		self.assertTrue(names[gen + 4].startswith("Bibliography ("))
 		self.assertEqual(names[-1], "How to write it by hand:")
 
 	def test_every_focusable_control_has_a_name(self):
@@ -88,8 +95,11 @@ class PanelTests(unittest.TestCase):
 			self.assertTrue(name, f"{ctrl.__class__.__name__} has no label")
 
 	def test_access_keys_are_unique(self):
-		labels = [self.panel.categoryLabel.GetLabel(), "Citation &style:", "Source &type:",
-			self.panel.generateButton.GetLabel(), self.panel.clearButton.GetLabel(), "How to &write it by hand:"]
+		p = self.panel
+		labels = [p.categoryLabel.GetLabel(), "Citation &style:", "Source &type:", "&DOI or ISBN",
+			p.lookupButton.GetLabel(), p.generateButton.GetLabel(), p.caseButton.GetLabel(), p.clearButton.GetLabel(),
+			p.addBibButton.GetLabel(), p.bibButton.GetLabel(), "How to &write it by hand:",
+			"&File", "&Help"]  # the app's menu bar shares the same Alt keys
 		keys = [l[l.index("&") + 1].lower() for l in labels]
 		self.assertEqual(len(keys), len(set(keys)), keys)
 
@@ -131,6 +141,72 @@ class PanelTests(unittest.TestCase):
 		self.assertEqual(self.panel.fieldCtrls["authors"].GetValue(), "Smith, Jane")
 
 
+	def test_fix_title_case_for_apa_and_mla(self):
+		self.panel.fieldCtrls["title"].SetValue("Learning To Listen: Sound And Space In NYC")
+		self.panel.onFixCase(None)
+		self.assertEqual(self.panel.fieldCtrls["title"].GetValue(), "Learning to listen: Sound and space in NYC")
+		self.assertTrue(any("sentence case" in m for m in SPOKEN), SPOKEN)
+		cats = [k for k, _l, _s in __import__("citationEngine").CATEGORIES]
+		self.select(self.panel.categoryChoice, cats.index("humanities"), self.panel.onCategory)
+		self.panel.onFixCase(None)
+		self.assertEqual(self.panel.fieldCtrls["title"].GetValue(), "Learning to Listen: Sound and Space in NYC")
+
+	def test_add_to_bibliography_and_open_list(self):
+		values = {"authors": "Smith, Jane", "date": "2020", "title": "Zebra book", "publisher": "Press"}
+		for k, v in values.items():
+			self.panel.fieldCtrls[k].SetValue(v)
+		self.panel.onAddToBibliography(None)
+		self.panel.fieldCtrls["title"].SetValue("Apple book")
+		self.panel.onAddToBibliography(None)
+		self.assertEqual(len(self.panel.bibliography), 2)
+		self.assertIn("2 sources", self.panel.bibButton.GetLabel())
+		self.assertTrue(any("2 sources" in m for m in SPOKEN))
+		from citationPanel import BibliographyDialog
+		dlg = BibliographyDialog(self.frame, self.panel)
+		dlg.Show()
+		self.pump(100)
+		self.assertIs(wx.Window.FindFocus(), dlg.listBox)
+		self.assertTrue(dlg.listBox.GetString(0).startswith("Smith, J. (2020). Apple book"))  # alphabetical by text
+		dlg.onRemove(None)
+		self.assertEqual(dlg.listBox.GetCount(), 1)
+		self.assertEqual(dlg.GetEscapeId(), wx.ID_CLOSE)
+		dlg.Destroy()
+
+	def test_missing_lookup_text_is_spoken(self):
+		self.panel.onLookup()
+		self.assertIn("Type a DOI or an ISBN first.", SPOKEN)
+		self.panel.lookupCtrl.SetValue("hello")
+		self.panel.onLookup()
+		self.pump()
+		self.assertTrue(any("doesn't look like a DOI" in m for m in SPOKEN))
+		self.assertIs(wx.Window.FindFocus(), self.panel.lookupCtrl)
+
+	def test_lookup_result_fills_fields_and_names_missing_ones(self):
+		import json
+		import sourceLookup
+		data = json.loads((pathlib.Path(__file__).parent / "fixtures" / "crossref_chapter.json").read_text(encoding="utf-8"))
+		self.panel._lookup_done(("ok", sourceLookup.parse_crossref(data)))
+		self.pump()
+		self.assertEqual(self.panel.type_key, "chapter")
+		self.assertEqual(self.panel.fieldCtrls["container"].GetValue(), "Exploring Data Visualization Accessibility")
+		self.assertIs(wx.Window.FindFocus(), self.panel.fieldCtrls["editors"])
+		self.assertTrue(any("Still needed: Book editors" in m for m in SPOKEN), SPOKEN)
+
+	def test_turning_off_lookups_disables_them(self):
+		self.panel.settings.set("lookupEnabled", False)
+		self.panel._apply_lookup_setting()
+		self.assertFalse(self.panel.lookupButton.IsEnabled())
+		self.assertFalse(self.panel.lookupCtrl.IsEnabled())
+
+	def test_every_source_type_builds_its_fields_with_labels(self):
+		import citationEngine as c
+		for i, (key, _label) in enumerate(c.SOURCE_TYPES):
+			self.select(self.panel.typeChoice, i, self.panel.onType)
+			self.assertEqual(list(self.panel.fieldCtrls), [f.key for f in c.FIELD_SPECS[key]])
+		for ctrl, name in focusable_order(self.panel):
+			self.assertTrue(name)
+
+
 def install_fake_nvda():
 	"""Minimal stand-ins for the NVDA modules the add-on imports."""
 	import builtins
@@ -141,17 +217,22 @@ def install_fake_nvda():
 		spec = {}
 
 		def __getitem__(self, k):
-			return conf.setdefault(k, {"category": "all", "style": "apa7", "sourceType": "book"})
+			return conf.setdefault(k, {"category": "all", "style": "apa7", "sourceType": "book",
+				"focusResult": True, "announceCategory": True, "lookupEnabled": True})
 
 	mods = {
 		"addonHandler": types.SimpleNamespace(initTranslation=lambda: None),
 		"config": types.SimpleNamespace(conf=Conf()),
 		"ui": types.SimpleNamespace(message=SPOKEN.append),
-		"gui": types.SimpleNamespace(),
+		"gui": types.ModuleType("gui"),
+		"gui.guiHelper": types.SimpleNamespace(BoxSizerHelper=object),
+		"gui.settingsDialogs": types.SimpleNamespace(SettingsPanel=object, NVDASettingsDialog=types.SimpleNamespace(categoryClasses=[])),
 		"globalPluginHandler": types.SimpleNamespace(GlobalPlugin=type("GlobalPlugin", (), {"__init__": lambda self: None, "terminate": lambda self: None})),
-		"globalVars": types.SimpleNamespace(appArgs=types.SimpleNamespace(secure=False)),
+		"globalVars": types.SimpleNamespace(appArgs=types.SimpleNamespace(secure=False, configPath="/tmp/claude-sw-test/nvda")),
 		"scriptHandler": types.SimpleNamespace(script=lambda **kw: (lambda f: f)),
 	}
+	mods["gui"].guiHelper = mods["gui.guiHelper"]
+	mods["gui"].settingsDialogs = mods["gui.settingsDialogs"]
 	for name, mod in mods.items():
 		sys.modules[name] = mod
 	return conf

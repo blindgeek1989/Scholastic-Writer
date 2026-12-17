@@ -7,51 +7,79 @@
 <style>
 body { font-family: Segoe UI, Arial, sans-serif; font-size: 1rem; line-height: 1.5; max-width: 50em; margin: 1em auto; padding: 0 1em; color: #1a1a1a; background: #fff; }
 kbd { font-family: inherit; font-weight: 600; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid #767676; padding: 0.3em 0.6em; text-align: left; vertical-align: top; }
 </style>
 </head>
 <body>
 <main>
 <h1>Scholastic Writing</h1>
-<p>Scholastic Writing builds citations for college papers in ten styles. You type the details of your source into labeled fields. The app puts every piece in the right order with the right punctuation, tells you how to write it by hand, and copies it with its formatting so it pastes cleanly into Word.</p>
+<p>Scholastic Writing builds citations for college papers in twelve styles and keeps a running bibliography for you. You type the details of your source into labeled fields, or look them up by DOI or ISBN. The app puts every piece in the right order with the right punctuation, tells you how to write it by hand, and copies it with its formatting so it pastes cleanly into Word.</p>
 
 <h2>Getting started</h2>
 <p>Open ScholasticWriting.exe. Focus starts on the Category box. Scholastic Writing works with NVDA, JAWS, and Narrator. Spoken messages, like errors and "Copied", go through your screen reader and also appear in the status bar at the bottom of the window. In JAWS, press <kbd>Insert+Page Down</kbd> to read the status bar. In NVDA, press <kbd>NVDA+End</kbd>.</p>
 <p>Your last category, style, and source type are remembered the next time you open the app.</p>
 
 <h2>Choosing a style</h2>
-<p>The first box, Category, sorts styles by field of study. Pick your field and the Citation style box below it shows only the styles that field uses. Your screen reader reads the list of styles when you change category. Choose All styles to see every one.</p>
-<ul>
-<li>Humanities (English, history, philosophy, arts): MLA, Chicago, Turabian.</li>
-<li>Social sciences (psychology, education, sociology): APA, ASA, Chicago, Harvard.</li>
-<li>Business and general use: APA, Harvard.</li>
-<li>Health (medicine, nursing, public health): AMA, APA.</li>
-<li>Natural sciences (chemistry, biology): ACS, CSE.</li>
-<li>Engineering and computer science: IEEE.</li>
-</ul>
+<p>The first box, Category, sorts styles by field of study. Pick your field, and the Citation style box below it shows only the styles that field uses. Your screen reader reads the list of styles when you change category. Choose All styles to see every one.</p>
+<table>
+<caption>Styles in each category</caption>
+<thead><tr><th scope="col">Category</th><th scope="col">Styles</th></tr></thead>
+<tbody>
+<tr><td>Humanities: English, history, philosophy, arts</td><td>MLA, Chicago notes and bibliography, Turabian notes and bibliography</td></tr>
+<tr><td>Social sciences: psychology, education, sociology</td><td>APA, ASA, Chicago author-date, Turabian author-date, Harvard</td></tr>
+<tr><td>Business and general use</td><td>APA, Harvard</td></tr>
+<tr><td>Health: medicine, nursing, public health</td><td>AMA, APA</td></tr>
+<tr><td>Natural sciences: chemistry, biology</td><td>ACS, CSE, Chicago author-date</td></tr>
+<tr><td>Engineering and computer science</td><td>IEEE</td></tr>
+</tbody>
+</table>
+<p>Notes and bibliography means footnotes. Author-date means a short citation in parentheses, like (Smith 2020, 45), with the year near the front of each reference.</p>
+
+<h2>Source types</h2>
+<p>Book, journal article, web page, chapter in an edited book, newspaper or magazine article, video, podcast episode, report, dissertation or thesis, and AI tool output such as ChatGPT. The fields change to match the source type you pick, and anything you already typed in a shared field, like Authors, stays put.</p>
+
+<h2>Looking up a source</h2>
+<p>If your source has a DOI or an ISBN, type it in the DOI or ISBN box (<kbd>Alt+D</kbd>) and press <kbd>Enter</kbd> or <kbd>Alt+U</kbd>. The app asks Crossref (for DOIs) or Open Library (for ISBNs) for the details, sets the source type, and fills in the fields. Your screen reader tells you what it found and names any required fields that are still empty, then moves you to the first one.</p>
+<p>Lookups are a head start, not the final word. Check every field before you generate, especially author names. You can turn lookups off under File, then Options.</p>
 
 <h2>Building a citation</h2>
 <ol>
-<li>Choose a category, then a citation style.</li>
-<li>Choose a source type: book, journal article, or web page.</li>
-<li>Press <kbd>Tab</kbd> to move through the fields. Each field label says whether it is required and gives an example.</li>
-<li>In the Authors field, type one author per line, last name first, then a comma, then first and middle names. Example: Smith, Jane Ann. Press <kbd>Enter</kbd> to start a new line for the next author. For an organization, type its name with no comma.</li>
+<li>Choose a category, a citation style, and a source type.</li>
+<li>Press <kbd>Tab</kbd> to move through the fields. Each label says whether the field is required and gives an example.</li>
+<li>In the Authors field, type one author per line, last name first, then a comma, then first and middle names. Example: Smith, Jane Ann. For an organization, type its name with no comma.</li>
+<li>Press <kbd>Alt+X</kbd> to fix title case. It changes your title to sentence case or title case, whichever your style wants. Words in all capitals, like NVDA, are left alone. Names of people and places may lose their capitals in sentence case, so check them.</li>
 <li>Press <kbd>Enter</kbd> in any one-line field, or press <kbd>Alt+G</kbd>, to generate the citation.</li>
 </ol>
-<p>If something is missing, your screen reader says what to fix and moves you to that field. What you typed stays in place when you switch styles, so you can compare the same source in different styles.</p>
+<p>If something is missing, your screen reader says what to fix and moves you to that field.</p>
 
 <h2>Reading and copying the results</h2>
-<p>Focus moves to the first result. Each result is a read-only field followed by its own Copy button. Most styles give you a reference list entry and an in-text citation. Chicago and Turabian give you a bibliography entry, a first footnote, and a shorter footnote for later references.</p>
-<p>The Copy button keeps italics, bold, and superscript. Paste into Word with <kbd>Control+V</kbd>. To hear formatting while you read, turn on font attribute reporting in your screen reader. In NVDA that is Document Formatting settings (<kbd>NVDA+Control+D</kbd>). In JAWS, press <kbd>Insert+F</kbd> to hear the font at the cursor.</p>
+<p>Focus moves to the first result. Each result is a read-only field followed by its own Copy button. The Copy button keeps italics, bold, and superscript. Paste into Word with <kbd>Control+V</kbd>. To hear formatting while you read, turn on font attribute reporting in your screen reader. In NVDA that is Document Formatting settings (<kbd>NVDA+Control+D</kbd>). In JAWS, press <kbd>Insert+F</kbd> to hear the font at the cursor.</p>
+
+<h2>Your running bibliography</h2>
+<p>After you fill in a source, press <kbd>Alt+A</kbd> to add it to your bibliography. Keep adding sources as you write. Your list is saved, so it's still there the next time you open the app.</p>
+<p>Press <kbd>Alt+B</kbd> to open the Bibliography window. It shows every source in the style you have selected right now. Switch styles and the whole list switches with you. Styles that use names are listed alphabetically. Numbered styles (IEEE, AMA, ACS, CSE) are numbered in the order you added sources, and you can reorder them with Move up and Move down.</p>
+<ul>
+<li><kbd>Alt+P</kbd>, Copy whole page: copies the heading and every entry with a half-inch hanging indent and the right line spacing. Paste it onto a new page in Word.</li>
+<li><kbd>Alt+L</kbd>, Load into form: takes the selected source off the list and puts it back in the form so you can fix it. Add it again when you're done.</li>
+<li><kbd>Alt+R</kbd> or <kbd>Delete</kbd>, Remove: takes the selected source off the list.</li>
+<li><kbd>Alt+U</kbd> and <kbd>Alt+D</kbd>, Move up and Move down: change the order in numbered styles.</li>
+<li><kbd>Alt+A</kbd>, Clear all: empties the list after asking you to confirm.</li>
+<li><kbd>Escape</kbd>: closes the window.</li>
+</ul>
+<p>Some styles leave certain sources out of the bibliography. Chicago and Turabian cite AI output in a note or in your text only, and AMA asks you to describe AI use in your Methods section. The Bibliography window tells you how many sources it left out.</p>
 
 <h2>Learning to write it by hand</h2>
 <p>The "How to write it by hand" field (<kbd>Alt+W</kbd>) walks through each citation piece by piece. For each piece it gives the text, then the rule: where it goes, what punctuation follows it, and whether it is italic, bold, or superscript. It also tells you where the citation goes in your paper.</p>
 <p>Punctuation matters in citations. If your screen reader skips it, raise the punctuation level: <kbd>NVDA+P</kbd> in NVDA, or in JAWS, open Quick Settings with <kbd>Insert+V</kbd> and search for punctuation.</p>
 
+<h2>Settings</h2>
+<p>Open the File menu with <kbd>Alt+F</kbd> and choose Options. You can choose whether focus moves to the first result after generating, whether your screen reader speaks the list of styles when the category changes, and whether DOI and ISBN lookups are allowed to use the internet.</p>
+
 <h2>Things to check yourself</h2>
 <ul>
-<li>Title capitalization is kept exactly as you type it. The explanation tells you whether your style wants sentence case or title case.</li>
 <li>IEEE, AMA, ACS, and CSE prefer the journal's official short name, such as J. Chem. Educ. Type it that way if you know it.</li>
-<li>Numbered styles (IEEE, AMA, ACS, CSE) show the number 1. Change it to the source's number in your paper.</li>
+<li>Numbered styles show reference number 1 in a single citation. In the Bibliography window, numbers are filled in for you.</li>
 <li>Your instructor's rules come first.</li>
 </ul>
 
@@ -60,9 +88,15 @@ kbd { font-family: inherit; font-weight: 600; }
 <li><kbd>Alt+C</kbd>: Category</li>
 <li><kbd>Alt+S</kbd>: Citation style</li>
 <li><kbd>Alt+T</kbd>: Source type</li>
+<li><kbd>Alt+D</kbd>: DOI or ISBN to look up</li>
+<li><kbd>Alt+U</kbd>: Look up</li>
 <li><kbd>Alt+G</kbd>: Generate citation</li>
+<li><kbd>Alt+X</kbd>: Fix title case</li>
 <li><kbd>Alt+L</kbd>: Clear fields</li>
+<li><kbd>Alt+A</kbd>: Add to bibliography</li>
+<li><kbd>Alt+B</kbd>: Bibliography</li>
 <li><kbd>Alt+W</kbd>: How to write it by hand</li>
+<li><kbd>Alt+F</kbd>: File menu, with Options and Exit</li>
 <li><kbd>F1</kbd>: This help page</li>
 <li><kbd>Alt+F4</kbd>: Exit</li>
 </ul>

@@ -212,8 +212,10 @@ class KeyboardFlowTests(unittest.TestCase):
 				self.assertTrue(s.label.strip(), f"{kind}.{s.key} has no label")
 
 	def test_authors_field_comes_first(self):
-		for specs in c.FIELD_SPECS.values():
-			self.assertEqual(specs[0].key, "authors")
+		for kind, specs in c.FIELD_SPECS.items():
+			if kind == "ai":
+				continue  # AI output has no author; the tool name comes first
+			self.assertEqual(specs[0].key, "authors", kind)
 
 	def test_dialog_has_access_keys_for_main_controls(self):
 		src = (ROOT / "core" / "citationPanel.py").read_text(encoding="utf-8")

@@ -24,7 +24,9 @@ STYLES = [
 	("apa7", "APA, 7th edition"),
 	("mla9", "MLA, 9th edition"),
 	("chicago18", "Chicago, 18th edition, notes and bibliography"),
+	("chicago18ad", "Chicago, 18th edition, author-date"),
 	("turabian9", "Turabian, 9th edition, notes and bibliography"),
+	("turabian9ad", "Turabian, 9th edition, author-date"),
 	("asa7", "ASA, 7th edition"),
 	("harvard", "Harvard, Cite Them Right"),
 	("ama11", "AMA, 11th edition"),
@@ -37,10 +39,10 @@ STYLE_LABELS = dict(STYLES)
 CATEGORIES = [
 	("all", "All styles", [k for k, _ in STYLES]),
 	("humanities", "Humanities: English, history, philosophy, arts", ["mla9", "chicago18", "turabian9"]),
-	("social", "Social sciences: psychology, education, sociology", ["apa7", "asa7", "chicago18", "harvard"]),
+	("social", "Social sciences: psychology, education, sociology", ["apa7", "asa7", "chicago18ad", "turabian9ad", "harvard"]),
 	("business", "Business and general use", ["apa7", "harvard"]),
 	("health", "Health: medicine, nursing, public health", ["ama11", "apa7"]),
-	("science", "Natural sciences: chemistry, biology", ["acs", "cse9"]),
+	("science", "Natural sciences: chemistry, biology", ["acs", "cse9", "chicago18ad"]),
 	("engineering", "Engineering and computer science", ["ieee"]),
 ]
 
@@ -56,7 +58,15 @@ SOURCE_TYPES = [
 	("book", "Book"),
 	("journal", "Journal article"),
 	("website", "Web page"),
+	("chapter", "Chapter in an edited book"),
+	("news", "Newspaper or magazine article"),
+	("video", "Video"),
+	("podcast", "Podcast episode"),
+	("report", "Report"),
+	("thesis", "Dissertation or thesis"),
+	("ai", "AI tool output, such as ChatGPT"),
 ]
+BASE_TYPES = {"book", "journal", "website"}
 
 
 @dataclass(frozen=True)
@@ -105,6 +115,77 @@ FIELD_SPECS: dict[str, list[FieldSpec]] = {
 		FieldSpec("container", "Website name", "Example: American Foundation for the Blind", required=True),
 		FieldSpec("url", "URL", "Full web address, starting with https://", required=True),
 		FieldSpec("accessed", "Date you accessed it", "Optional, but recommended. Several styles ask for it. " + DATE_HINT),
+	],
+	"chapter": [
+		FieldSpec("authors", "Chapter authors", AUTHORS_HINT, required=True, multiline=True),
+		FieldSpec("date", "Year published", DATE_HINT, required=True),
+		FieldSpec("title", "Chapter title", "Include any subtitle after a colon.", required=True),
+		FieldSpec("editors", "Book editors", "One editor per line, last name first. Example: Lee, Kwan", required=True, multiline=True),
+		FieldSpec("container", "Book title", "Title of the whole book.", required=True),
+		FieldSpec("edition", "Edition", "Optional. Leave blank for a first edition. Example: 2"),
+		FieldSpec("pages", "Chapter page range", "Optional, but most styles want it. Example: 45-67"),
+		FieldSpec("publisher", "Publisher", "Example: Routledge", required=True),
+		FieldSpec("place", "Place of publication", "Optional. City. Turabian, ASA, IEEE, ACS, and CSE use it."),
+		FieldSpec("doi", "DOI or URL", DOI_HINT),
+		FieldSpec("cite_page", "Page cited", PAGE_HINT),
+	],
+	"news": [
+		FieldSpec("authors", "Authors", "Optional. " + AUTHORS_HINT, multiline=True),
+		FieldSpec("date", "Date published", "Year-month-day. Example: 2021-03-15", required=True),
+		FieldSpec("title", "Article title", "Headline of the article.", required=True),
+		FieldSpec("container", "Newspaper or magazine name", "Example: The New York Times", required=True),
+		FieldSpec("pages", "Page", "Optional, for print. Example: A1"),
+		FieldSpec("url", "URL", "Optional, for online articles. Full web address."),
+		FieldSpec("accessed", "Date you accessed it", "Optional. " + DATE_HINT),
+		FieldSpec("cite_page", "Page cited", PAGE_HINT),
+	],
+	"video": [
+		FieldSpec("authors", "Creator or channel", "A person, last name first, or a channel or organization name with no comma.", required=True, multiline=True),
+		FieldSpec("date", "Date posted", "Year-month-day. Example: 2021-03-15", required=True),
+		FieldSpec("title", "Video title", "", required=True),
+		FieldSpec("container", "Platform or website", "Example: YouTube", required=True),
+		FieldSpec("url", "URL", "Full web address of the video.", required=True),
+		FieldSpec("accessed", "Date you watched it", "Optional. " + DATE_HINT),
+	],
+	"podcast": [
+		FieldSpec("authors", "Hosts", "One host per line, last name first.", required=True, multiline=True),
+		FieldSpec("date", "Date released", "Year-month-day. Example: 2021-03-15", required=True),
+		FieldSpec("title", "Episode title", "", required=True),
+		FieldSpec("episode", "Episode number", "Optional. Example: 42"),
+		FieldSpec("container", "Podcast name", "", required=True),
+		FieldSpec("publisher", "Production company", "Optional. Example: NPR"),
+		FieldSpec("url", "URL", "Optional. Web address of the episode."),
+		FieldSpec("accessed", "Date you listened", "Optional. " + DATE_HINT),
+	],
+	"report": [
+		FieldSpec("authors", "Authors or organization", AUTHORS_HINT, required=True, multiline=True),
+		FieldSpec("date", "Year published", DATE_HINT, required=True),
+		FieldSpec("title", "Report title", "", required=True),
+		FieldSpec("report_number", "Report number", "Optional. Example: NCES 2021-144"),
+		FieldSpec("publisher", "Publisher", "Optional. Leave blank if it is the same as the author organization."),
+		FieldSpec("place", "Place of publication", "Optional. City."),
+		FieldSpec("url", "URL", "Optional. Full web address."),
+		FieldSpec("accessed", "Date you accessed it", "Optional. " + DATE_HINT),
+		FieldSpec("cite_page", "Page cited", PAGE_HINT),
+	],
+	"thesis": [
+		FieldSpec("authors", "Author", AUTHORS_HINT, required=True, multiline=True),
+		FieldSpec("date", "Year completed", DATE_HINT, required=True),
+		FieldSpec("title", "Title", "", required=True),
+		FieldSpec("thesis_type", "Type", "Doctoral dissertation, or Master's thesis", required=True),
+		FieldSpec("publisher", "University", "Example: University of Kentucky", required=True),
+		FieldSpec("place", "Place", "Optional. City of the university. IEEE, ACS, and CSE use it."),
+		FieldSpec("container", "Database or archive", "Optional. Example: ProQuest Dissertations and Theses Global"),
+		FieldSpec("url", "URL", "Optional. Full web address."),
+		FieldSpec("cite_page", "Page cited", PAGE_HINT),
+	],
+	"ai": [
+		FieldSpec("title", "AI tool name", "Example: ChatGPT", required=True),
+		FieldSpec("publisher", "Company", "Example: OpenAI", required=True),
+		FieldSpec("version", "Version", "Optional. Example: GPT-5"),
+		FieldSpec("date", "Date you used it", "Year-month-day. Example: 2026-12-16", required=True),
+		FieldSpec("prompt", "Prompt you typed", "Recommended. MLA and Chicago quote it. Example: Explain how a hanging indent works"),
+		FieldSpec("url", "URL", "Web address of the tool. Example: https://chatgpt.com", required=True),
 	],
 }
 
@@ -469,6 +550,17 @@ class Source:
 	url: str = ""
 	accessed: DateValue | None = None
 	cite_page: str = ""
+	editors: list[Name] = field(default_factory=list)
+	episode: str = ""
+	report_number: str = ""
+	thesis_type: str = ""
+	version: str = ""
+	prompt: str = ""
+
+	@property
+	def doctoral(self) -> bool:
+		t = self.thesis_type.lower()
+		return not ("master" in t or t.startswith("m"))
 
 	@property
 	def year(self) -> str:
@@ -497,6 +589,12 @@ def read_source(source_type: str, values: dict[str, str]) -> Source:
 		url=v.get("url", ""),
 		accessed=parse_date(v.get("accessed", ""), "accessed"),
 		cite_page=v.get("cite_page", ""),
+		editors=parse_authors(v.get("editors", "")),
+		episode=v.get("episode", ""),
+		report_number=v.get("report_number", ""),
+		thesis_type=v.get("thesis_type", ""),
+		version=v.get("version", ""),
+		prompt=v.get("prompt", "").strip().strip('"\u201c\u201d'),
 	)
 
 
@@ -545,9 +643,10 @@ def page_label(page: str, dash: str = EN_DASH) -> str:
 
 def apa(source_type: str, s: Source) -> list[Output]:
 	parts: list[Part] = []
-	date_txt = s.date.apa() if s.date else "n.d."
+	# Books and journal articles use the year only; web pages use the full date.
+	date_txt = (s.date.apa() if source_type == "website" else str(s.date.year)) if s.date else "n.d."
 	date_rule = "Year in parentheses, followed by a period."
-	if s.date and s.date.month:
+	if s.date and s.date.month and source_type == "website":
 		date_rule = "Year, comma, then month and day, all in parentheses, followed by a period."
 	if not s.date:
 		date_rule = "No date is written as n.d. in parentheses, followed by a period."
@@ -1176,6 +1275,951 @@ def cse(source_type: str, s: Source) -> list[Output]:
 
 
 # ---------------------------------------------------------------------------
+# Shared helpers for the newer source types and the author-date styles
+# ---------------------------------------------------------------------------
+
+
+def P(text: str, name: str = "", note: str = "", italic: bool = False, bold: bool = False, sup: bool = False) -> Part:
+	return Part(text, italic=italic, name=name, note=note, bold=bold, sup=sup)
+
+
+def quoted(title: str, mark: str) -> str:
+	"""Title in curly quotes with the punctuation mark inside the closing quote."""
+	return f"{LQ}{end_with(title, mark)}{RQ}"
+
+
+def short_q(title: str) -> str:
+	return f"{LQ}{short_title(title)}{RQ}"
+
+
+def thesis_label(s: Source, style: str) -> str:
+	doc = s.doctoral
+	return {
+		"apa": "Doctoral dissertation" if doc else "Master's thesis",
+		"mla": "PhD dissertation" if doc else "MA thesis",
+		"chicago": "PhD diss." if doc else "Master's thesis",
+		"asa": "PhD dissertation" if doc else "Master's thesis",
+		"harvard": "PhD thesis" if doc else "Master's thesis",
+		"ama": "Dissertation" if doc else "Master's thesis",
+		"ieee": "Ph.D. dissertation" if doc else "M.S. thesis",
+		"acs": "Ph.D. Dissertation" if doc else "M.S. Thesis",
+		"cse": "dissertation" if doc else "master's thesis",
+	}[style]
+
+
+THESIS_NOTE = "Say what kind of work it is: a doctoral dissertation or a master's thesis, worded the way this style words it."
+NO_AUTHOR_NOTE = "With no author, the title moves to the front."
+
+
+def editors_count(eds: list[Name], one: str, many: str) -> str:
+	return one if len(eds) == 1 else many
+
+
+def date_line(d: DateValue | None, fmt: str, nd: str = "n.d.") -> str:
+	if not d:
+		return nd
+	return getattr(d, fmt)()
+
+
+# ---------------------------------------------------------------------------
+# APA 7: newer source types
+# ---------------------------------------------------------------------------
+
+
+def apa_intext(who: str, italic: bool, year: str, page: str) -> list[Output]:
+	if who.startswith(LQ) and who.endswith(RQ):
+		# A quoted title takes the comma inside the closing quotation mark.
+		paren = [P("("), P(who[:-1] + "," + RQ, "Title", "No author: a short title in quotation marks, in title case, with the comma inside the closing mark."),
+			P(" " + year, "Year", "A space, then the year.")]
+	else:
+		paren = [P("("), P(who, "Author", "Author last name only, or the title when there is no author. Two authors joined with &; three or more, the first author plus et al.", italic=italic),
+			P(", " + year, "Year", "Comma, then the year.")]
+	if page:
+		paren.append(P(", " + page_label(page), "Page", "Comma, then p. for one page or pp. for a range."))
+	paren.append(P(")"))
+	narr_who = who.replace(" & ", " and ")
+	narr = [P(narr_who, "Author in your sentence", "Use the name as part of your sentence. Two authors are joined with the word and.", italic=italic),
+		P(f" ({year})", "Year", "Year in parentheses right after the name.")]
+	return [
+		Output("apa_parenthetical", "In-text citation, parenthetical", paren, tips=["The whole citation sits inside one set of parentheses, at the end of the sentence before the period."]),
+		Output("apa_narrative", "In-text citation, narrative", narr, tips=["Example: Smith (2020) found that..."]),
+	]
+
+
+def apa_editors(eds: list[Name]) -> str:
+	f = [e.last if e.is_org else f"{e.initials()} {e.last}" for e in eds]
+	t = f[0] if len(f) == 1 else (f"{f[0]} & {f[1]}" if len(f) == 2 else ", ".join(f[:-1]) + ", & " + f[-1])
+	return t + editors_count(eds, " (Ed.)", " (Eds.)")
+
+
+def apa_x(st: str, s: Source) -> list[Output]:
+	p: list[Part] = []
+	yr = s.year or "n.d."
+	dated = st in ("news", "video", "podcast")
+	date_txt = s.date.apa() if (dated and s.date) else yr
+	date_rule = ("Year, comma, then month and day, all in parentheses, followed by a period." if dated and s.date and s.date.month
+		else "Year in parentheses, followed by a period.")
+	tips = ["Put this on your References page: double spaced, alphabetical, with a half-inch hanging indent. A hanging indent means the first line starts at the margin and the lines under it are pushed in."]
+
+	if st == "ai":
+		p += [P(end_with(s.publisher, ".") + " ", "Author", "The company that makes the tool is the author, followed by a period."),
+			P(f"({yr}). ", "Year", "Year of the version you used, in parentheses, then a period."),
+			P(s.title, "Tool name", "Italicize the name of the tool.", italic=True)]
+		if s.version:
+			p.append(P(f" ({s.version})", "Version", "The version in parentheses, not italic."))
+		p += [P(" [Large language model]. ", "Description", "A short description in square brackets, then a period."),
+			P(s.url, "URL", "The web address of the tool. No period after it.")]
+		tips.append("APA also asks you to put the prompt you used in your paper's text, and to include long AI responses in an appendix.")
+		return [Output("apa_reference", "Reference list entry", p, tips=tips)] + apa_intext(s.publisher, False, yr, "")
+
+	title_italic = st in ("video", "report", "thesis")
+	if s.authors:
+		t, r = apa_author_text(s.authors)
+		if st == "podcast":
+			t = t + editors_count(s.authors, " (Host).", " (Hosts).")
+			r += " For a podcast, add (Host) after the host's name."
+		p.append(P(t + " ", "Authors", r))
+		p.append(P(f"({date_txt}). ", "Date", date_rule))
+
+	def title_part(text: str, after: str) -> Part:
+		if title_italic:
+			return P(text, "Title", "Italicize the title. " + SENTENCE_CASE, italic=True)
+		return P(end_with(text, ".") + " " if after == "." else text, "Title", "Title in plain text, not italic. " + SENTENCE_CASE)
+
+	if not s.authors:
+		if title_italic:
+			p += [P(s.title, "Title", NO_AUTHOR_NOTE + " Italicize it.", italic=True), P(". ")]
+		else:
+			p.append(P(end_with(s.title, ".") + " ", "Title", NO_AUTHOR_NOTE))
+		p.append(P(f"({date_txt}). ", "Date", date_rule))
+
+	if st == "chapter":
+		p.append(P(end_with(s.title, ".") + " ", "Chapter title", "Chapter title in plain text, followed by a period. " + SENTENCE_CASE))
+		p.append(P(f"In {apa_editors(s.editors)}, ", "Editors", "The word In, then editors' initials before their last names, then (Ed.) or (Eds.), then a comma."))
+		p.append(P(s.container, "Book title", "Italicize the book title.", italic=True))
+		bits = [f"{ordinal(s.edition)} ed." for _ in [0] if s.edition] + ([page_label(s.pages)] if s.pages else [])
+		if bits:
+			p.append(P(f" ({', '.join(bits)})", "Edition and pages", "In parentheses: the edition if any, then pp. and the chapter's page range."))
+		p.append(P(". "))
+		p.append(P(end_with(s.publisher, ".") + " ", "Publisher", "Publisher, followed by a period."))
+		if s.doi:
+			p.append(P(s.doi, "DOI or URL", "The DOI as a link. No period after it."))
+	elif st == "news":
+		if s.authors:
+			p.append(P(end_with(s.title, ".") + " ", "Article title", "Headline in plain text, followed by a period. " + SENTENCE_CASE))
+		p.append(P(s.container, "Publication name", "Italicize the newspaper or magazine name.", italic=True))
+		if s.pages:
+			p.append(P(f", {s.pages}.", "Page", "For print: a comma, then the page, then a period."))
+		else:
+			p.append(P("."))
+		if s.url:
+			p.append(P(f" {s.url}", "URL", "For online articles, the URL. No period after it."))
+	elif st == "video":
+		if s.authors:
+			p.append(P(s.title, "Video title", "Italicize the video title. " + SENTENCE_CASE, italic=True))
+		p.append(P(" [Video]. ", "Description", "The word Video in square brackets, then a period."))
+		p.append(P(end_with(s.container, ".") + " ", "Platform", "The platform, such as YouTube, followed by a period."))
+		p.append(P(s.url, "URL", "The URL. No period after it."))
+	elif st == "podcast":
+		if s.authors:
+			ep = f" (No. {s.episode})" if s.episode else ""
+			p.append(P(s.title + ep, "Episode title", "Episode title in plain text, then the episode number in parentheses if there is one."))
+		elif s.episode:
+			p.append(P(f"(No. {s.episode})", "Episode number", "The episode number in parentheses."))
+		p.append(P(" [Audio podcast episode]. ", "Description", "Audio podcast episode in square brackets, then a period."))
+		p.append(P(s.container, "Podcast name", "The word In, then the podcast name in italics.", italic=True))
+		p.insert(len(p) - 1, P("In "))
+		p.append(P(". "))
+		if s.publisher:
+			p.append(P(end_with(s.publisher, ".") + " ", "Production company", "The production company, followed by a period."))
+		if s.url:
+			p.append(P(s.url, "URL", "The URL. No period after it."))
+	elif st == "report":
+		if s.authors:
+			p.append(P(s.title, "Report title", "Italicize the report title. " + SENTENCE_CASE, italic=True))
+		if s.report_number:
+			p.append(P(f" (Report No. {s.report_number})", "Report number", "The report number in parentheses, not italic."))
+		p.append(P(". "))
+		author_org = s.authors[0].last if (len(s.authors) == 1 and s.authors[0].is_org) else ""
+		if s.publisher and s.publisher != author_org:
+			p.append(P(end_with(s.publisher, ".") + " ", "Publisher", "Publisher, followed by a period. Leave it out when it is the same as the author."))
+		if s.url:
+			p.append(P(s.url, "URL", "The URL. No period after it."))
+	elif st == "thesis":
+		if s.authors:
+			p.append(P(s.title, "Title", "Italicize the title. " + SENTENCE_CASE, italic=True))
+		published = bool(s.container or s.url)
+		if published:
+			p.append(P(f" [{thesis_label(s, 'apa')}, {s.publisher}]. ", "Type and university", THESIS_NOTE + " In square brackets, with the university after a comma, then a period."))
+			if s.container:
+				p.append(P(end_with(s.container, ".") + " ", "Database", "The database or archive, followed by a period."))
+			if s.url:
+				p.append(P(s.url, "URL", "The URL. No period after it."))
+		else:
+			p.append(P(f" [Unpublished {thesis_label(s, 'apa').lower()}]. ", "Type", "For an unpublished work: Unpublished and the type in square brackets, then a period."))
+			p.append(P(end_with(s.publisher, "."), "University", "The university, followed by a period."))
+
+	if s.authors:
+		who = apa_surnames(s.authors, "&")
+		who_italic = False
+	else:
+		who = convert_case(short_title(s.title), "title")
+		who_italic = title_italic
+		if not title_italic:
+			who = f"{LQ}{who}{RQ}"
+	return [Output("apa_reference", "Reference list entry", p, tips=tips)] + apa_intext(who, who_italic, yr, s.cite_page)
+
+
+# ---------------------------------------------------------------------------
+# MLA 9: newer source types
+# ---------------------------------------------------------------------------
+
+
+def mla_x(st: str, s: Source) -> list[Output]:
+	p: list[Part] = []
+	tips = ["Put this on your Works Cited page: double spaced, alphabetical, with a half-inch hanging indent."]
+	if st == "ai":
+		if s.prompt:
+			p.append(P(f"{quoted(s.prompt, '')} prompt. ", "Prompt", "The prompt you typed, in quotation marks, then the word prompt and a period. Describe it briefly if it was long."))
+		p.append(P(s.title, "Tool name", "Italicize the name of the tool.", italic=True))
+		if s.version:
+			p.append(P(f", {s.version} version", "Version", "Comma, the version, and the word version."))
+		p.append(P(f", {s.publisher}, {s.date.mla() if s.date else ''}, {strip_scheme(s.url)}.", "Company, date, URL",
+			"Comma, the company, comma, the date you used it as day, abbreviated month, year, comma, then the URL without https:// and a period."))
+		who = short_q(s.prompt) if s.prompt else s.title
+		intext = [P("("), P(who, "Short prompt", "A shortened version of the prompt in quotation marks, or the tool name.", italic=not s.prompt), P(")")]
+		tips.append("MLA does not treat the AI tool as an author.")
+		return [Output("mla_works_cited", "Works Cited entry", p, tips=tips),
+			Output("mla_in_text", "In-text citation", intext, tips=["Place it at the end of the sentence, before the period."])]
+
+	if s.authors:
+		t, r = mla_author_text(s.authors)
+		if st == "podcast":
+			t = t.rstrip(".") + ", " + editors_count(s.authors, "host.", "hosts.")
+			r += " For a podcast, add host after the name."
+		p.append(P(t + " ", "Author", r))
+	whole = st in ("report", "thesis")
+	if whole:
+		p += [P(s.title, "Title", "Italicize the title. " + TITLE_CASE, italic=True), P(". ")]
+	else:
+		p.append(P(quoted(s.title, ".") + " ", "Title", "Title in quotation marks, with the period inside the closing mark. " + TITLE_CASE))
+
+	if st == "chapter":
+		p.append(P(s.container, "Book title", "Italicize the book title, followed by a comma.", italic=True))
+		eds = [e.natural() for e in s.editors]
+		ed_txt = f"{eds[0]} et al." if len(eds) > 2 else series(eds)
+		p.append(P(f", edited by {ed_txt}", "Editors", "Comma, edited by, then editors' names in normal order."))
+		if s.edition:
+			p.append(P(f", {ordinal(s.edition)} ed.", "Edition", "Comma, then the edition."))
+		p.append(P(f", {s.publisher}, {s.year}", "Publisher and year", "Comma, publisher, comma, year."))
+		if s.pages:
+			p.append(P(f", {page_label(s.pages, '-')}", "Pages", "Comma, then pp. and the chapter's page range."))
+		if s.doi:
+			p.append(P(f", {s.doi}", "DOI or URL", "Comma, then the DOI."))
+		p.append(P("."))
+	elif st == "news":
+		p.append(P(s.container, "Publication name", "Italicize the newspaper or magazine name.", italic=True))
+		p.append(P(f", {s.date.mla() if s.date else ''}", "Date", "Comma, then the date as day, abbreviated month, year."))
+		if s.pages:
+			p.append(P(f", p. {s.pages}", "Page", "For print: comma, p., and the page."))
+		if s.url:
+			p.append(P(f", {strip_scheme(s.url)}", "URL", "For online: comma, then the URL without https://."))
+		p.append(P("."))
+		if s.accessed:
+			p.append(P(f" Accessed {s.accessed.mla()}.", "Access date", "Accessed and the date you read it, then a period."))
+	elif st == "video":
+		p.append(P(s.container, "Platform", "Italicize the platform, such as YouTube.", italic=True))
+		p.append(P(f", {s.date.mla() if s.date else ''}, {strip_scheme(s.url)}.", "Date and URL", "Comma, the date posted, comma, the URL without https://, then a period."))
+		if s.accessed:
+			p.append(P(f" Accessed {s.accessed.mla()}.", "Access date", "Accessed and the date you watched it, then a period."))
+	elif st == "podcast":
+		p.append(P(s.container, "Podcast name", "Italicize the podcast name.", italic=True))
+		if s.episode:
+			p.append(P(f", episode {s.episode}", "Episode number", "Comma, the word episode, and the number."))
+		if s.publisher:
+			p.append(P(f", {s.publisher}", "Production company", "Comma, then the production company."))
+		p.append(P(f", {s.date.mla() if s.date else ''}", "Date", "Comma, then the release date."))
+		if s.url:
+			p.append(P(f", {strip_scheme(s.url)}", "URL", "Comma, then the URL without https://."))
+		p.append(P("."))
+	elif st == "report":
+		bits = ", ".join(x for x in [s.publisher, s.year] if x)
+		p.append(P(bits, "Publisher and year", "Publisher, comma, then the year."))
+		if s.url:
+			p.append(P(f", {strip_scheme(s.url)}", "URL", "Comma, then the URL without https://."))
+		p.append(P("."))
+	elif st == "thesis":
+		p.append(P(f"{s.year}. ", "Year", "The year, then a period."))
+		p.append(P(f"{s.publisher}, {thesis_label(s, 'mla')}.", "University and type", "The university, a comma, then the type, such as PhD dissertation, and a period."))
+		if s.container:
+			p += [P(" "), P(s.container, "Database", "Italicize the database name.", italic=True)]
+			p.append(P(f", {strip_scheme(s.url)}." if s.url else ".", "URL" if s.url else "", "Comma, the URL without https://, then a period." if s.url else ""))
+		elif s.url:
+			p.append(P(f" {strip_scheme(s.url)}.", "URL", "The URL without https://, then a period."))
+
+	if s.authors:
+		who, it = mla_surnames(s.authors), False
+	else:
+		who, it = (short_title(s.title), True) if whole else (short_q(s.title), False)
+	intext = [P("("), P(who, "Author", "Author last name, or a shortened title when there is no author.", italic=it)]
+	if s.cite_page:
+		intext.append(P(" " + range_text(s.cite_page, "-"), "Page", "A space, then the page number. No comma and no p."))
+	intext.append(P(")"))
+	return [Output("mla_works_cited", "Works Cited entry", p, tips=tips),
+		Output("mla_in_text", "In-text citation", intext, tips=["Place it at the end of the sentence, before the period."])]
+
+
+# ---------------------------------------------------------------------------
+# Chicago 18 and Turabian 9 notes and bibliography: newer source types
+# ---------------------------------------------------------------------------
+
+
+def chi_bib_author(names: list[Name], turabian: bool) -> str:
+	bib_max, bib_keep = (10, 7) if turabian else (6, 3)
+	if len(names) == 1:
+		return names[0].inverted()
+	if len(names) == 2:
+		return f"{names[0].inverted()}, and {names[1].natural()}"
+	if len(names) <= bib_max:
+		return series([names[0].inverted()] + [n.natural() for n in names[1:]])
+	return names[0].inverted() + ", " + ", ".join(n.natural() for n in names[1:bib_keep]) + ", et al."
+
+
+def chi_note_author(names: list[Name], turabian: bool) -> str:
+	nat = [n.natural() for n in names]
+	return f"{nat[0]} et al." if len(nat) > (3 if turabian else 2) else series(nat)
+
+
+def chi_short_author(names: list[Name], turabian: bool) -> str:
+	lasts = [n.last for n in names]
+	return f"{lasts[0]} et al." if len(lasts) > (3 if turabian else 2) else series(lasts)
+
+
+CHI_AUTHOR_NOTE = "Bibliography: first author last name first, the rest first name first, ending with a period."
+CHI_NOTE_AUTHOR = "Note: names in normal order, first name first, followed by a comma."
+
+
+def chicago_x(st: str, s: Source, turabian: bool = False) -> list[Output]:
+	name = "Turabian" if turabian else "Chicago"
+	page = range_text(s.cite_page, EN_DASH) if s.cite_page else ""
+	dt = s.date.long_us() if s.date else "n.d."
+	where = f"{s.place}: " if (turabian and s.place) else ""
+
+	if st == "ai":
+		n = [P("Text generated by ", "Opening", "Begin with Text generated by."),
+			P(s.title + (f", {s.version}" if s.version else ""), "Tool", "The tool's name, and its version if you know it."),
+			P(f", {s.publisher}, {dt}, {s.url}.", "Company, date, URL", "Comma, the company, comma, the date you used it, comma, the URL, then a period.")]
+		tips = [f"{name} cites AI output in a note only. Do not add it to your bibliography.",
+			"If you quote your prompt, put it in your sentence or in the note, like this: Text generated by ChatGPT in response to the prompt \u201c...\u201d"]
+		if s.prompt:
+			n.insert(2, P(f" in response to the prompt {quoted(s.prompt, ',')}", "Prompt", "Optional: in response to the prompt, then your prompt in quotation marks."))
+			n[-1] = P(f" {s.publisher}, {dt}, {s.url}.", "Company, date, URL", "The company, comma, the date you used it, comma, the URL, then a period.")
+		return [Output("chicago_note", "Footnote", n, tips=tips)]
+
+	# Bibliography
+	b: list[Part] = []
+	has_auth = bool(s.authors)
+	if has_auth:
+		a = chi_bib_author(s.authors, turabian)
+		if st == "podcast":
+			a += editors_count(s.authors, ", host", ", hosts")
+		b.append(P(end_with(a, ".") + " ", "Author", CHI_AUTHOR_NOTE))
+	elif st == "news":
+		b += [P(s.container, "Publication as author", "No author: start with the newspaper or magazine name in italics.", italic=True), P(". ")]
+	note_auth = (chi_note_author(s.authors, turabian) + (", host" if st == "podcast" else "") + ", ") if has_auth else ""
+	n: list[Part] = [P(note_auth, "Author", CHI_NOTE_AUTHOR)] if has_auth else []
+	whole = st in ("report",)
+
+	if whole:
+		b += [P(s.title, "Title", "Italicize the title. " + TITLE_CASE, italic=True), P(". ")]
+		n += [P(s.title, "Title", "Italicize the title.", italic=True)]
+	else:
+		b.append(P(quoted(s.title, ".") + " ", "Title", "Title in quotation marks with the period inside. " + TITLE_CASE))
+		n.append(P(quoted(s.title, ",") + (" " if st != "thesis" else ""), "Title", "Title in quotation marks with the comma inside." if st != "thesis" else "Title in quotation marks."))
+		if st == "thesis":
+			n[-1] = P(f"{LQ}{s.title}{RQ} ", "Title", "Title in quotation marks.")
+
+	if st == "chapter":
+		eds = series([e.natural() for e in s.editors])
+		b += [P("In "), P(s.container, "Book title", "In, then the book title in italics.", italic=True)]
+		b.append(P(f", edited by {eds}", "Editors", "Comma, edited by, and the editors' names in normal order."))
+		if s.edition:
+			b.append(P(f", {ordinal(s.edition)} ed.", "Edition", "Comma, then the edition, like 2nd ed."))
+		if turabian and s.pages:
+			b.append(P(f", {range_text(s.pages, EN_DASH)}", "Pages", "Comma, then the chapter's page range."))
+		sep = " " if b[-1].text.endswith(".") else ". "
+		b.append(P(f"{sep}{where}{s.publisher}, {s.year}.", "Publication facts", ("City, colon, " if where else "") + "publisher, comma, year, then a period."))
+		if s.doi:
+			b.append(P(f" {s.doi}.", "DOI or URL", "The DOI or URL, then a period."))
+		ed = "ed."  # in notes, ed. means "edited by", whatever the number of editors
+		n += [P("in "), P(s.container, "Book title", "in, then the book title in italics.", italic=True),
+			P(f", {ed} {eds}" + (f", {ordinal(s.edition)} ed." if s.edition else "") + f" ({where}{s.publisher}, {s.year})", "Editors and publication facts",
+				"Comma, ed. and the editors, then publisher and year in parentheses.")]
+		if page:
+			n.append(P(f", {page}", "Page", "Comma, then the page."))
+		n.append(P("."))
+	elif st == "news":
+		if has_auth:
+			b += [P(s.container, "Publication name", "Italicize the newspaper or magazine name.", italic=True), P(f", {dt}.", "Date", "Comma, month day comma year, then a period.")]
+		else:
+			b.append(P(f"{dt}.", "Date", "The date, then a period."))
+		if s.url:
+			b.append(P(f" {s.url}.", "URL", "The URL, then a period."))
+		n += [P(s.container, "Publication name", "Italicize the newspaper or magazine name.", italic=True), P(f", {dt}", "Date", "Comma, then the date.")]
+		if s.pages:
+			n.append(P(f", {s.pages}", "Page", "For print: comma, then the page."))
+		if s.url:
+			n.append(P(f", {s.url}", "URL", "Comma, then the URL."))
+		n.append(P("."))
+	elif st == "video":
+		b.append(P(f"{s.container} video, {dt}. {s.url}.", "Platform, date, URL", "The platform and the word video, comma, the date posted, a period, then the URL and a period."))
+		n.append(P(f"{s.container} video, {dt}, {s.url}.", "Platform, date, URL", "The platform and the word video, comma, the date, comma, the URL, then a period."))
+	elif st == "podcast":
+		b.append(P(s.container, "Podcast name", "Italicize the podcast name.", italic=True))
+		if s.episode:
+			b.append(P(f", episode {s.episode}", "Episode", "Comma, episode, and the number."))
+		b.append(P(". " + (f"{s.publisher}, " if s.publisher else "") + f"{dt}. Podcast" + (f". {s.url}." if s.url else "."), "Publisher, date, URL",
+			"A period, the production company and a comma if known, the date, a period, the word Podcast, then the URL."))
+		n.append(P(s.container, "Podcast name", "Italicize the podcast name.", italic=True))
+		n.append(P((f", episode {s.episode}" if s.episode else "") + (f", {s.publisher}" if s.publisher else "") + f", {dt}, podcast" + (f", {s.url}." if s.url else "."),
+			"Episode, date, URL", "Commas between the episode, production company, date, the word podcast, and the URL, then a period."))
+	elif st == "report":
+		if s.report_number:
+			b.append(P(f"Report No. {s.report_number}. ", "Report number", "Report No. and the number, then a period."))
+		pub = s.publisher or (s.authors[0].last if s.authors else "")
+		b.append(P(f"{where}{pub}, {s.year}.", "Publication facts", "Publisher, comma, year, then a period."))
+		if s.url:
+			b.append(P(f" {s.url}.", "URL", "The URL, then a period."))
+		n.append(P((f", Report No. {s.report_number}" if s.report_number else "") + f" ({where}{pub}, {s.year})", "Report number and publication facts",
+			"Comma and the report number if any, then publisher and year in parentheses."))
+		if page:
+			n.append(P(f", {page}", "Page", "Comma, then the page."))
+		if s.url:
+			n.append(P(f", {s.url}", "URL", "Comma, then the URL."))
+		n.append(P("."))
+	elif st == "thesis":
+		b.append(P(f"{thesis_label(s, 'chicago')}, {s.publisher}, {s.year}.", "Type, university, year", THESIS_NOTE + " Then the university, comma, year, period."))
+		if s.container:
+			b.append(P(f" {end_with(s.container, '.')}", "Database", "The database name, then a period."))
+		if s.url:
+			b.append(P(f" {s.url}.", "URL", "The URL, then a period."))
+		n.append(P(f"({thesis_label(s, 'chicago')}, {s.publisher}, {s.year})", "Type, university, year", "In parentheses: the type, the university, and the year."))
+		if page:
+			n.append(P(f", {page}", "Page", "Comma, then the page."))
+		if s.url:
+			n.append(P(f", {s.url}", "URL", "Comma, then the URL."))
+		n.append(P("."))
+	if b and not b[-1].text.rstrip().endswith("."):
+		b[-1].text = end_with(b[-1].text, ".")
+
+	# Short note
+	sh: list[Part] = []
+	if has_auth:
+		sh.append(P(chi_short_author(s.authors, turabian) + ", ", "Author last name", "Last name only, followed by a comma."))
+	st_title = short_title(s.title)
+	if whole:
+		sh.append(P(st_title, "Short title", "Shortened title, up to four words, in italics.", italic=True))
+		sh.append(P(f", {page}." if page else ".", "Page" if page else "", "Comma, then the page, then a period." if page else ""))
+	elif page:
+		sh += [P(f"{LQ}{st_title},{RQ} ", "Short title", "Shortened title in quotation marks with a comma inside."), P(f"{page}.", "Page", "The page, then a period.")]
+	else:
+		sh.append(P(f"{LQ}{st_title}.{RQ}", "Short title", "Shortened title in quotation marks with the period inside."))
+
+	return [
+		Output("chicago_bibliography", "Bibliography entry", b, tips=["Alphabetical, with a half-inch hanging indent."]),
+		Output("chicago_note", "Footnote, first time you cite this source", n, tips=["In Word, insert the footnote with Alt+Control+F, then paste this text."]),
+		Output("chicago_short_note", "Footnote, later times you cite this source", sh, tips=[f"{name} prefers this shorter form over Ibid."]),
+	]
+
+
+# ---------------------------------------------------------------------------
+# Chicago 18 and Turabian 9, author-date (every source type)
+# ---------------------------------------------------------------------------
+
+
+def author_date(st: str, s: Source, turabian: bool = False) -> list[Output]:
+	name = "Turabian" if turabian else "Chicago"
+	yr = s.year or "n.d."
+	page = range_text(s.cite_page, EN_DASH) if s.cite_page else ""
+	where = f"{s.place}: " if (turabian and s.place) else ""
+	md = ""
+	if s.date and s.date.month:
+		md = MONTHS[s.date.month - 1] + (f" {s.date.day}" if s.date.day else "")
+
+	if st == "ai":
+		t = [P("("), P(f"Text generated by {s.title}, {s.publisher}, {s.date.long_us() if s.date else yr}", "Tool, company, date",
+			"Inside parentheses: Text generated by, the tool, the company, and the date you used it."), P(")")]
+		return [Output("ad_in_text", "In-text citation", t, tips=[f"{name} cites AI output in your text only. Do not add it to your reference list."])]
+
+	r: list[Part] = []
+	has_auth = bool(s.authors)
+	if has_auth:
+		a = chi_bib_author(s.authors, turabian) + (editors_count(s.authors, ", host", ", hosts") if st == "podcast" else "")
+		r.append(P(end_with(a, ".") + " ", "Author", "First author last name first, the rest first name first, then a period."))
+	elif st == "website":
+		r.append(P(end_with(s.container, ".") + " ", "Website owner", "No author: start with the website or organization name."))
+	elif st == "news":
+		r += [P(s.container, "Publication as author", "No author: start with the publication name in italics.", italic=True), P(". ")]
+	r.append(P(f"{yr}. ", "Year", "The year right after the author, followed by a period. In author-date style, the year moves up front."))
+	whole = st in ("book", "report")
+	if whole:
+		r += [P(s.title, "Title", "Italicize the title. " + TITLE_CASE, italic=True), P(". ")]
+	else:
+		r.append(P(quoted(s.title, ".") + " ", "Title", "Title in quotation marks with the period inside. " + TITLE_CASE))
+
+	if st == "book":
+		if s.edition:
+			r.append(P(f"{ordinal(s.edition)} ed. ", "Edition", "The edition, then a space."))
+		r.append(P(f"{where}{s.publisher}.", "Publisher", ("City, colon, " if where else "") + "publisher, then a period."))
+		if s.doi:
+			r.append(P(f" {s.doi}.", "DOI or URL", "The DOI or URL, then a period."))
+	elif st == "journal":
+		r.append(P(s.container, "Journal name", "Italicize the journal name.", italic=True))
+		r.append(P(f" {s.volume}" + (f" ({s.issue})" if s.issue else "") + f": {range_text(s.pages, EN_DASH)}.", "Volume, issue, pages",
+			"A space, the volume, a space and the issue in parentheses, a colon, then the page range and a period."))
+		if s.doi:
+			r.append(P(f" {s.doi}.", "DOI", "The DOI as a link, then a period."))
+	elif st == "website":
+		if has_auth:
+			r.append(P(end_with(s.container, ",") + " ", "Website name", "Website name, then a comma."))
+		if md:
+			r.append(P(f"{md}. ", "Month and day", "Month and day, then a period. The year is already up front."))
+		elif s.accessed:
+			r.append(P(f"Accessed {s.accessed.long_us()}. ", "Access date", "No date: write Accessed and the date you viewed it."))
+		r.append(P(f"{s.url}.", "URL", "The URL, then a period."))
+	elif st == "chapter":
+		eds = series([e.natural() for e in s.editors])
+		r += [P("In "), P(s.container, "Book title", "In, then the book title in italics.", italic=True), P(f", edited by {eds}", "Editors", "Comma, edited by, and the editors.")]
+		if s.edition:
+			r.append(P(f", {ordinal(s.edition)} ed.", "Edition", "Comma, then the edition."))
+		if turabian and s.pages:
+			r.append(P(f", {range_text(s.pages, EN_DASH)}", "Pages", "Comma, then the chapter's pages."))
+		sep = " " if r[-1].text.endswith(".") else ". "
+		r.append(P(f"{sep}{where}{s.publisher}.", "Publisher", "Then the publisher and a period."))
+		if s.doi:
+			r.append(P(f" {s.doi}.", "DOI", "The DOI or URL, then a period."))
+	elif st == "news":
+		if has_auth:
+			r += [P(s.container, "Publication name", "Italicize the publication name.", italic=True), P(f", {md}." if md else ".", "Month and day", "Comma, then month and day.")]
+		else:
+			r.append(P(f"{md}." if md else "", "Month and day", "The month and day, then a period."))
+		if s.url:
+			r.append(P(f" {s.url}.", "URL", "The URL, then a period."))
+	elif st == "video":
+		r.append(P(f"{s.container} video" + (f", {md}" if md else "") + f". {s.url}.", "Platform, date, URL", "The platform and the word video, comma, month and day, a period, then the URL."))
+	elif st == "podcast":
+		r.append(P(s.container, "Podcast name", "Italicize the podcast name.", italic=True))
+		r.append(P((f", episode {s.episode}" if s.episode else "") + ". " + (f"{s.publisher}. " if s.publisher else "") + "Podcast" + (f", {md}" if md else "") + "." + (f" {s.url}." if s.url else ""),
+			"Episode, date, URL", "Episode number, production company, the word Podcast with the month and day, then the URL."))
+	elif st == "report":
+		if s.report_number:
+			r.append(P(f"Report No. {s.report_number}. ", "Report number", "Report No. and the number, then a period."))
+		pub = s.publisher or (s.authors[0].last if s.authors else "")
+		r.append(P(f"{where}{pub}.", "Publisher", "Publisher, then a period."))
+		if s.url:
+			r.append(P(f" {s.url}.", "URL", "The URL, then a period."))
+	elif st == "thesis":
+		r.append(P(f"{thesis_label(s, 'chicago')}, {s.publisher}.", "Type and university", THESIS_NOTE))
+		if s.url:
+			r.append(P(f" {s.url}.", "URL", "The URL, then a period."))
+
+	if has_auth:
+		lasts = [n.last for n in s.authors]
+		limit = 3 if turabian else 2
+		who, it = (f"{lasts[0]} et al." if len(lasts) > limit else series(lasts)), False
+	elif st in ("website",):
+		who, it = s.container, False
+	elif st == "news":
+		who, it = s.container, True
+	else:
+		who, it = (short_title(s.title), True) if whole else (short_q(s.title), False)
+	t = [P("("), P(who, "Author", "Author last names. " + ("Four or more authors" if turabian else "Three or more authors") + ": the first author and et al.", italic=it),
+		P(f" {yr}", "Year", "A space and the year. No comma between author and year.")]
+	if page:
+		t.append(P(f", {page}", "Page", "Comma, then the page."))
+	t.append(P(")"))
+	return [Output("ad_reference", "Reference list entry", r, tips=["Put this in your References list: alphabetical, with a half-inch hanging indent."]),
+		Output("ad_in_text", "In-text citation", t, tips=["Example: (Smith 2020, 45). Place it before the period."])]
+
+
+# ---------------------------------------------------------------------------
+# ASA 7: newer source types
+# ---------------------------------------------------------------------------
+
+
+def asa_x(st: str, s: Source) -> list[Output]:
+	p: list[Part] = []
+	yr = s.year or "n.d."
+	md = s.date.long_us().replace(f", {s.date.year}", "") if (s.date and s.date.month) else ""
+	tips = ["Put this on your REFERENCES page: double spaced, alphabetical, with a half-inch hanging indent."]
+	if st == "ai":
+		p += [P(end_with(s.publisher, ".") + " ", "Company", "The company that makes the tool, then a period."), P(f"{yr}. ", "Year", "The year, then a period."),
+			P(s.title + (f" ({s.version})" if s.version else ""), "Tool", "Italicize the tool name. Add the version in parentheses.", italic=True),
+			P(". Large language model. ", "Description", "Then Large language model and a period.")]
+		if s.date:
+			p.append(P(f"Accessed {s.date.long_us()}. ", "Date used", "Accessed and the date you used it."))
+		p.append(P(f"{s.url}.", "URL", "The URL, then a period."))
+		tips.append("ASA has not published official rules for AI tools. This follows common practice, so check with your instructor.")
+		return [Output("asa_reference", "References entry", p, tips=tips),
+			Output("asa_in_text", "In-text citation", [P("("), P(s.publisher, "Company", "The company name."), P(f" {yr}", "Year", "A space and the year."), P(")")], tips=[])]
+
+	if s.authors:
+		names = s.authors
+		t = names[0].inverted() if len(names) == 1 else (f"{names[0].inverted()}, and {names[1].natural()}" if len(names) == 2 else series([names[0].inverted()] + [n.natural() for n in names[1:]]))
+		p.append(P(end_with(t, ".") + " ", "Authors", "First author last name first, the rest first name first, every author listed, ending with a period."))
+	whole = st in ("report",)
+	title_parts = ([P(s.title, "Title", "Italicize the title. " + TITLE_CASE, italic=True), P(". ")] if whole
+		else [P(quoted(s.title, ".") + " ", "Title", "Title in quotation marks with the period inside. " + TITLE_CASE)])
+	if s.authors:
+		p.append(P(f"{yr}. ", "Year", "The year, then a period."))
+		p += title_parts
+	else:
+		title_parts[0].note = NO_AUTHOR_NOTE + " " + title_parts[0].note
+		p += title_parts
+		p.append(P(f"{yr}. ", "Year", "The year, then a period."))
+	if st == "chapter":
+		pp = f"Pp. {range_text(s.pages, EN_DASH)} in " if s.pages else "In "
+		p += [P(pp, "Pages", "Pp., the chapter's page range, and the word in."), P(s.container, "Book title", "Italicize the book title.", italic=True),
+			P(f", edited by {series([e.natural() for e in s.editors])}. ", "Editors", "Comma, edited by, the editors, then a period.")]
+		p.append(P(f"{s.place}: {s.publisher}." if s.place else f"{s.publisher}.", "Publisher", "City, colon, publisher, then a period."))
+	elif st == "news":
+		p += [P(s.container, "Publication name", "Italicize the publication name.", italic=True), P(f", {md}" if md else "", "Month and day", "Comma, then month and day.")]
+		if s.pages:
+			p.append(P(f", p. {s.pages}", "Page", "Comma, p., and the page."))
+		p.append(P("."))
+		if s.url:
+			p.append(P(f" {s.url}.", "URL", "The URL, then a period."))
+	elif st == "video":
+		p.append(P(f"{s.container} video" + (f", {md}" if md else "") + f". {s.url}.", "Platform, date, URL", "The platform and video, the month and day, then the URL."))
+	elif st == "podcast":
+		p += [P(s.container, "Podcast name", "Italicize the podcast name.", italic=True)]
+		p.append(P((f", episode {s.episode}" if s.episode else "") + "." + (f" {s.publisher}." if s.publisher else "") + (f" {s.url}." if s.url else ""),
+			"Episode and URL", "Comma and the episode number, the production company, then the URL."))
+	elif st == "report":
+		if s.report_number:
+			p.append(P(f"Report No. {s.report_number}. ", "Report number", "Report No. and the number."))
+		pub = s.publisher or (s.authors[0].last if s.authors else "")
+		p.append(P(f"{s.place}: {pub}." if s.place else f"{pub}.", "Publisher", "City, colon, publisher, then a period."))
+		if s.url:
+			p.append(P(f" {s.url}.", "URL", "The URL, then a period."))
+	elif st == "thesis":
+		p.append(P(f"{thesis_label(s, 'asa')}, {s.publisher}.", "Type and university", THESIS_NOTE))
+		if s.url:
+			p.append(P(f" {s.url}.", "URL", "The URL, then a period."))
+	lasts = [n.last for n in s.authors]
+	who = (series(lasts) if len(lasts) <= 3 else f"{lasts[0]} et al.") if lasts else (short_title(s.title) if whole else short_q(s.title))
+	it = [P("("), P(who, "Author", "Author last names. Four or more: first author and et al."), P(f" {yr}", "Year", "A space and the year.")]
+	if s.cite_page:
+		it.append(P(f":{range_text(s.cite_page, '-')}", "Page", "A colon right after the year, then the page."))
+	it.append(P(")"))
+	return [Output("asa_reference", "References entry", p, tips=tips), Output("asa_in_text", "In-text citation", it, tips=[])]
+
+
+# ---------------------------------------------------------------------------
+# Harvard (Cite Them Right): newer source types
+# ---------------------------------------------------------------------------
+
+
+def harvard_x(st: str, s: Source) -> list[Output]:
+	p: list[Part] = []
+	yr = s.year or "no date"
+	avail = (f" Available at: {s.url}" + (f" (Accessed: {s.accessed.long_uk()})" if s.accessed else "") + ".") if s.url else ""
+	avail_note = "Available at, a colon, the URL, then Accessed and the date in round brackets."
+	tips = ["Put this in your Reference list, in alphabetical order. Check your university's own Harvard guide."]
+	if st == "ai":
+		p += [P(f"{s.publisher} ", "Company", "The company that makes the tool."), P(f"({yr}) ", "Year", "Year in round brackets."),
+			P(s.title, "Tool", "Italicize the tool name.", italic=True), P(f" ({s.version})" if s.version else "", "Version" if s.version else "", "The version in round brackets." if s.version else ""),
+			P(f". Available at: {s.url} (Accessed: {s.date.long_uk() if s.date else ''}).", "URL and date", avail_note)]
+		tips.append("Many universities ask you to cite AI output as a personal communication instead. Check your university's guidance.")
+		return [Output("harvard_reference", "Reference list entry", p, tips=tips),
+			Output("harvard_in_text", "In-text citation", [P("("), P(f"{s.publisher}, {yr}", "Company and year", "The company, comma, the year."), P(")")], tips=[])]
+
+	if s.authors:
+		h = [n.harvard() for n in s.authors]
+		p.append(P((f"{h[0]} et al." if len(h) >= 4 else series(h, oxford=False)) + " ", "Authors", "Last name, comma, initials with no spaces. Four or more: the first author and et al."))
+	whole = st in ("video", "report", "thesis")
+	year_part = P(f"({yr}) ", "Year", "Year in round brackets, with no punctuation after.")
+	lead = "" if s.authors else NO_AUTHOR_NOTE + " "
+	if whole:
+		title_part = P(s.title, "Title", lead + "Italicize the title. " + SENTENCE_CASE, italic=True)
+	else:
+		title_part = P(f"{LSQ}{s.title}{RSQ}", "Title", lead + "Title in single quotation marks. " + SENTENCE_CASE)
+	if s.authors:
+		# Author (Year) Title. or Author (Year) 'Title',
+		p += [year_part, title_part, P(". " if whole else ", ")]
+	else:
+		# Title (Year) ... with no punctuation after the year
+		p += [title_part, P(" "), year_part]
+	if st == "chapter":
+		eds = [e.harvard() for e in s.editors]
+		p.append(P(f"in {series(eds, oxford=False)} ({editors_count(s.editors, 'ed.', 'eds')}) ", "Editors", "in, the editors' names like authors, then (ed.) or (eds)."))
+		p += [P(s.container, "Book title", "Italicize the book title, then a period.", italic=True), P(". ")]
+		if s.edition:
+			p.append(P(f"{ordinal(s.edition)} edn. ", "Edition", "The edition, like 2nd edn."))
+		p.append(P(f"{s.publisher}" + (f", {page_label(s.pages)}." if s.pages else "."), "Publisher and pages", "Publisher, comma, then pp. and the chapter pages."))
+	elif st == "news":
+		p += [P(s.container, "Publication name", "Italicize the publication name.", italic=True), P(f", {s.date.long_uk() if s.date else ''}" + (f", p. {s.pages}" if s.pages else "") + ".", "Date and page", "Comma, day month, comma, and the page for print.")]
+		if avail:
+			p.append(P(avail, "URL", avail_note))
+	elif st == "video":
+		p.append(P(avail.strip() or f"{s.container}.", "URL", avail_note))
+	elif st == "podcast":
+		p += [P(s.container, "Podcast name", "Italicize the podcast name.", italic=True), P(f", episode {s.episode}." if s.episode else ".", "Episode", "Comma and the episode number.")]
+		if avail:
+			p.append(P(avail, "URL", avail_note))
+	elif st == "report":
+		if s.report_number:
+			p.append(P(f"{s.report_number}. ", "Report number", "The report number, then a period."))
+		if s.publisher:
+			p.append(P(end_with(s.publisher, "."), "Publisher", "Publisher, then a period."))
+		if avail:
+			p.append(P(avail, "URL", avail_note))
+	elif st == "thesis":
+		p.append(P(f"{thesis_label(s, 'harvard')}. {end_with(s.publisher, '.')}", "Type and university", THESIS_NOTE + " Then the university."))
+		if avail:
+			p.append(P(avail, "URL", avail_note))
+	lasts = [n.last for n in s.authors]
+	who = (f"{lasts[0]} et al." if len(lasts) >= 4 else series(lasts, oxford=False)) if lasts else (short_title(s.title) if whole else f"{LSQ}{short_title(s.title)}{RSQ}")
+	it = [P("("), P(who, "Author", "Author last names, or the title if there is no author.", italic=not lasts and whole), P(f", {yr}", "Year", "Comma and the year.")]
+	if s.cite_page:
+		it.append(P(f", {page_label(s.cite_page)}", "Page", "Comma, p. and the page."))
+	it.append(P(")"))
+	return [Output("harvard_reference", "Reference list entry", p, tips=tips), Output("harvard_in_text", "In-text citation", it, tips=[])]
+
+
+# ---------------------------------------------------------------------------
+# AMA 11: newer source types
+# ---------------------------------------------------------------------------
+
+
+def vancouver_names(names: list[Name], limit: int, keep: int) -> str:
+	v = [n.vancouver() for n in names]
+	return ", ".join(v[:keep]) + ", et al" if len(v) > limit else ", ".join(v)
+
+
+def ama_x(st: str, s: Source) -> list[Output]:
+	if st == "ai":
+		ver = f"{s.version}; " if s.version else ""
+		stmt = [P(f"This work used {s.title} ({ver}{s.publisher}) on {s.date.long_us() if s.date else ''} to ", "Statement", "Name the tool, its version and company in parentheses, and the date."),
+			P("[describe what you used it for].", "Your description", "Replace the brackets with what you used it for, such as editing or summarizing.")]
+		return [Output("ama_statement", "Methods or Acknowledgments statement", stmt, tips=[
+			"AMA does not list AI tools as references or authors. Describe how you used the tool in your Methods or Acknowledgments section instead."])]
+
+	p: list[Part] = [P("1. ", "Reference number", "The source's number, a period, and a space.")]
+	if s.authors:
+		p.append(P(end_with(vancouver_names(s.authors, 6, 3), ".") + " ", "Authors", "Last name and initials with no periods. More than six: the first three and et al."))
+	whole = st in ("report", "thesis")
+	if whole:
+		p += [P(s.title, "Title", "Italicize the title, then a period. " + TITLE_CASE, italic=True), P(". ")]
+	else:
+		p.append(P(end_with(s.title, ".") + " ", "Title", "Title in plain text, then a period. " + SENTENCE_CASE))
+	pub_acc = (f"Published {s.date.long_us()}. " if s.date else "") + (f"Accessed {s.accessed.long_us()}. " if s.accessed else "")
+	if st == "chapter":
+		eds = vancouver_names(s.editors, 6, 3) + (", ed. " if len(s.editors) == 1 else ", eds. ")
+		p.append(P(f"In: {eds}", "Editors", "In, a colon, the editors like authors, then ed. or eds."))
+		p += [P(s.container, "Book title", "Italicize the book title, then a period.", italic=True), P(". ")]
+		if s.edition:
+			p.append(P(f"{ordinal(s.edition)} ed. ", "Edition", "The edition, like 2nd ed."))
+		p.append(P(f"{s.publisher}; {s.year}" + (f":{range_text(s.pages, '-')}." if s.pages else "."), "Publisher, year, pages", "Publisher, semicolon, year, colon, then the chapter pages."))
+	elif st == "news":
+		p += [P(s.container, "Publication name", "Italicize the publication name, then a period.", italic=True), P(". ")]
+		if s.url:
+			p.append(P(pub_acc + s.url, "Dates and URL", "Published and the date, Accessed and the date, then the URL with no period."))
+		else:
+			p.append(P(f"{s.date.long_us() if s.date else ''}" + (f":{s.pages}." if s.pages else "."), "Date and page", "The date, colon, then the page."))
+	elif st in ("video", "podcast"):
+		p.append(P(end_with(s.container, ".") + " " + ("Podcast. " if st == "podcast" else ""), "Platform", "The platform or podcast name, then a period."))
+		p.append(P(pub_acc + s.url, "Dates and URL", "Published and the date, Accessed and the date, then the URL with no period."))
+	elif st == "report":
+		pub = s.publisher or (s.authors[0].last if s.authors else "")
+		p.append(P(f"{pub}; {s.year}. " + (f"{s.report_number}. " if s.report_number else ""), "Publisher and year", "Publisher, semicolon, year, period, then the report number."))
+		if s.url:
+			p.append(P((f"Accessed {s.accessed.long_us()}. " if s.accessed else "") + s.url, "URL", "Accessed and the date, then the URL."))
+	elif st == "thesis":
+		p.append(P(f"{thesis_label(s, 'ama')}. {s.publisher}; {s.year}.", "Type, university, year", THESIS_NOTE + " Then university, semicolon, year."))
+	return [Output("ama_reference", "Reference list entry", p, tips=[NUMBER_TIP]),
+		Output("ama_in_text", "In-text citation", [P("1", "Reference number", "The source's number as superscript.", sup=True)], tips=[])]
+
+
+# ---------------------------------------------------------------------------
+# IEEE: newer source types
+# ---------------------------------------------------------------------------
+
+
+def ieee_x(st: str, s: Source) -> list[Output]:
+	p: list[Part] = [P("[1] ", "Reference number", "The source's number in square brackets, then a space.")]
+	dt = s.date.ieee() if s.date else ""
+	if st == "ai":
+		p += [P(f"{s.publisher}, ", "Company", "The company, then a comma."), P(s.title, "Tool", "Italicize the tool name.", italic=True),
+			P((f", {s.version}" if s.version else "") + f". {s.year}. [Online]. Available: {s.url}", "Version and URL", "The version, the year, then [Online]. Available: and the URL.")]
+		return [Output("ieee_reference", "Reference list entry", p, tips=[NUMBER_TIP, "Treat the AI tool like software. Check whether your instructor wants it cited."]),
+			Output("ieee_in_text", "In-text citation", [P("[1]", "Reference number", "The number in square brackets.")], tips=[])]
+	if s.authors:
+		f = [n.ieee() for n in s.authors]
+		p.append(P((f"{f[0]} et al." if len(f) > 6 else series(f)) + ", ", "Authors", "Initials then last name, like J. A. Smith, then a comma."))
+	p.append(P(quoted(s.title, ",") + " ", "Title", "Title in quotation marks with a comma inside."))
+	online = f" [Online]. Available: {s.url}" if s.url else ""
+	if st == "chapter":
+		eds = series([e.ieee() for e in s.editors]) + editors_count(s.editors, ", Ed.", ", Eds.")
+		p += [P("in "), P(s.container, "Book title", "in, then the book title in italics.", italic=True)]
+		p.append(P((f", {ordinal(s.edition)} ed." if s.edition else "") + f", {eds} " + (f"{s.place}: " if s.place else "") + f"{s.publisher}, {s.year}" + (f", {page_label(s.pages)}." if s.pages else "."),
+			"Editors and publication facts", "Edition, the editors with Ed. or Eds., city, colon, publisher, year, then pp. and the pages."))
+	elif st == "news":
+		p += [P(s.container, "Publication name", "Italicize the publication name.", italic=True), P(f", {dt}." + online, "Date and URL", "Comma, the date, a period, then [Online]. Available: and the URL.")]
+	elif st in ("video", "podcast"):
+		kind = "[Online Video]" if st == "video" else "[Podcast]"
+		p.append(P(f"{s.container}" + (f", ep. {s.episode}" if s.episode else "") + f", {dt}. {kind}. Available: {s.url}" if s.url else f"{s.container}, {dt}.",
+			"Platform, date, URL", f"The platform, the date, {kind}, then Available: and the URL."))
+	elif st == "report":
+		pub = s.publisher or (s.authors[0].last if s.authors else "")
+		p.append(P(f"{pub}, " + (f"{s.place}, " if s.place else "") + (f"Rep. {s.report_number}, " if s.report_number else "") + f"{s.year}." + online,
+			"Publisher, report number, year", "Publisher, city, Rep. and the number, the year, then the URL."))
+	elif st == "thesis":
+		p.append(P(f"{thesis_label(s, 'ieee')}, {s.publisher}, " + (f"{s.place}, " if s.place else "") + f"{s.year}." + online,
+			"Type, university, year", THESIS_NOTE + " Then the university, city, and year."))
+	return [Output("ieee_reference", "Reference list entry", p, tips=[NUMBER_TIP]),
+		Output("ieee_in_text", "In-text citation", [P("[1]", "Reference number", "The number in square brackets.")], tips=[])]
+
+
+# ---------------------------------------------------------------------------
+# ACS: newer source types
+# ---------------------------------------------------------------------------
+
+
+def acs_x(st: str, s: Source) -> list[Output]:
+	p: list[Part] = [P("(1) ", "Reference number", "The source's number in parentheses, then a space.")]
+	dt = s.date.long_us() if s.date else ""
+	acc = f" (accessed {s.accessed.iso()})" if s.accessed else ""
+	if st == "ai":
+		p += [P(f"{s.publisher}. ", "Company", "The company, then a period."), P(s.title, "Tool", "Italicize the tool name.", italic=True),
+			P((f", {s.version}" if s.version else "") + f"; {s.year}. {s.url} (accessed {s.date.iso() if s.date else ''}).", "Version and URL", "The version, semicolon, the year, the URL, then the date you used it.")]
+		return [Output("acs_reference", "Reference list entry", p, tips=[NUMBER_TIP, "ACS has limited guidance on AI. Check with your instructor."]),
+			Output("acs_in_text", "In-text citation", [P("1", "Reference number", "The number as superscript.", sup=True)], tips=[])]
+	if s.authors:
+		p.append(P(end_with("; ".join(n.apa() for n in s.authors), ".") + " ", "Authors", "Last name, comma, initials. Semicolons between authors."))
+	whole = st in ("report",)
+	if whole:
+		p += [P(s.title, "Title", "Italicize the title.", italic=True)]
+	else:
+		p.append(P(end_with(s.title, ".") + " ", "Title", "Title in plain text, then a period."))
+	if st == "chapter":
+		eds = "; ".join(e.apa() for e in s.editors) + editors_count(s.editors, ", Ed.", ", Eds.")
+		p += [P("In "), P(s.container, "Book title", "In, then the book title in italics.", italic=True)]
+		p.append(P((f", {ordinal(s.edition)} ed." if s.edition else "") + f"; {eds}; {s.publisher}" + (f": {s.place}" if s.place else "") + f", {s.year}" + (f"; pp {range_text(s.pages, EN_DASH)}." if s.pages else "."),
+			"Editors and publication facts", "Semicolon, the editors with Ed. or Eds., semicolon, publisher, colon, city, comma, year, semicolon, pp and the pages."))
+	elif st == "news":
+		p += [P(s.container, "Publication name", "Italicize the publication name.", italic=True), P(f", {dt}" + (f", {s.pages}" if s.pages else "") + "." + (f" {s.url}{acc}." if s.url else ""), "Date and URL", "Comma, the date, the page, then the URL and access date.")]
+	elif st == "video":
+		p.append(P(f"{s.container}, {dt}. {s.url}{acc}.", "Platform, date, URL", "The platform, the date, the URL, then the access date in parentheses."))
+	elif st == "podcast":
+		p += [P(s.container, "Podcast name", "Italicize the podcast name.", italic=True), P(f" [Podcast], {dt}." + (f" {s.url}{acc}." if s.url else ""), "Date and URL", "Podcast in square brackets, the date, then the URL.")]
+	elif st == "report":
+		pub = s.publisher or (s.authors[0].last if s.authors else "")
+		p.append(P((f"; {s.report_number}" if s.report_number else "") + f"; {pub}" + (f": {s.place}" if s.place else "") + f", {s.year}." + (f" {s.url}{acc}." if s.url else ""),
+			"Report number and publisher", "Semicolon, the report number, semicolon, publisher, colon, city, comma, year."))
+	elif st == "thesis":
+		p.append(P(f"{thesis_label(s, 'acs')}, {s.publisher}, " + (f"{s.place}, " if s.place else "") + f"{s.year}.", "Type, university, year", THESIS_NOTE + " Then the university, city, and year."))
+	return [Output("acs_reference", "Reference list entry", p, tips=[NUMBER_TIP]),
+		Output("acs_in_text", "In-text citation", [P("1", "Reference number", "The number as superscript.", sup=True)], tips=[])]
+
+
+# ---------------------------------------------------------------------------
+# CSE 9 citation-sequence: newer source types
+# ---------------------------------------------------------------------------
+
+
+def cse_x(st: str, s: Source) -> list[Output]:
+	p: list[Part] = [P("1. ", "Reference number", "The source's number, a period, and a space.")]
+	dt = s.date.cse() if s.date else ""
+	acc = f" [accessed {s.accessed.cse()}]" if s.accessed else ""
+	if st == "ai":
+		p.append(P(f"{s.publisher}. {s.title}." + (f" {s.version}" if s.version else "") + f" [software]. {s.year} [accessed {dt}]. {s.url}",
+			"Company, tool, URL", "Company, the tool and version, software in square brackets, the year, the date you used it, then the URL."))
+		return [Output("cse_reference", "Reference list entry", p, tips=[NUMBER_TIP, "CSE has limited guidance on AI. Check with your instructor."]),
+			Output("cse_in_text", "In-text citation", [P("1", "Reference number", "The number as superscript.", sup=True)], tips=[])]
+	if s.authors:
+		p.append(P(end_with(vancouver_names(s.authors, 10, 10), ".") + " ", "Authors", "Last name and initials with no periods."))
+	kind = {"video": " [video]", "podcast": " [podcast]", "thesis": f" [{thesis_label(s, 'cse')}]"}.get(st, "")
+	p.append(P(s.title + kind + ". ", "Title", "Title in plain text, any description in square brackets, then a period. " + SENTENCE_CASE))
+	place = f"{s.place}: " if s.place else ""
+	if st == "chapter":
+		eds = vancouver_names(s.editors, 10, 10) + editors_count(s.editors, ", editor. ", ", editors. ")
+		p.append(P(f"In: {eds}{s.container}. " + (f"{ordinal(s.edition)} ed. " if s.edition else "") + f"{place}{s.publisher}; {s.year}." + (f" p. {range_text(s.pages, EN_DASH)}." if s.pages else ""),
+			"Editors and book", "In, colon, the editors and editor or editors, the book title, the city, publisher, semicolon, year, then p. and the pages."))
+	elif st == "news":
+		p.append(P(f"{s.container}. {dt}" + (f":{s.pages}" if s.pages else "") + f"{acc}." + (f" {s.url}" if s.url else ""), "Publication and date", "The publication, the date as year month day, the page, then the URL."))
+	elif st in ("video", "podcast"):
+		p.append(P(f"{s.container}; {dt}{acc}. {s.url}" if s.url else f"{s.container}; {dt}.", "Platform, date, URL", "The platform, semicolon, the date, the access date, then the URL."))
+	elif st == "report":
+		pub = s.publisher or (s.authors[0].last if s.authors else "")
+		p.append(P(f"{place}{pub}; {s.year}." + (f" Report No.: {s.report_number}." if s.report_number else "") + (f" {s.url}" if s.url else ""), "Publisher and year", "City, colon, publisher, semicolon, year, then the report number."))
+	elif st == "thesis":
+		p.append(P(f"{place}{s.publisher}; {s.year}." + (f" {s.url}" if s.url else ""), "University and year", "City, colon, the university, semicolon, the year."))
+	return [Output("cse_reference", "Reference list entry", p, tips=[NUMBER_TIP]),
+		Output("cse_in_text", "In-text citation", [P("1", "Reference number", "The number as superscript.", sup=True)], tips=[])]
+
+
+# ---------------------------------------------------------------------------
+# Title case conversion
+# ---------------------------------------------------------------------------
+
+SMALL_WORDS = {"a", "an", "the", "and", "but", "or", "nor", "for", "so", "yet", "as", "at", "by", "in", "of", "off", "on", "per", "to", "up", "via", "vs", "from", "into", "with", "over"}
+SENTENCE_STYLES = {"apa7", "harvard", "cse9"}
+
+
+def title_case_mode(style: str, source_type: str, field_key: str = "title") -> str:
+	"""Which case a style wants for a given title field: 'sentence' or 'title'."""
+	if style in SENTENCE_STYLES:
+		if style == "apa7" and field_key == "container" and source_type not in ("chapter",):
+			return "title"  # journal and newspaper names keep title case
+		return "sentence"
+	if style in ("ama11", "ieee") and field_key == "title" and source_type in ("journal", "news", "chapter", "website", "video", "podcast"):
+		return "sentence"
+	return "title"
+
+
+def _keep_as_is(word: str) -> bool:
+	core = word.strip("\"'\u201c\u201d\u2018\u2019()[]")
+	return (len(core) > 1 and core.isupper()) or any(c.isupper() for c in core[1:]) or any(c.isdigit() for c in core)
+
+
+def convert_case(text: str, mode: str) -> str:
+	"""Convert a title to sentence case or title case. Acronyms and words with
+	inner capitals (iPhone, McDonald) are left alone. Proper nouns need a human check."""
+	words = text.split(" ")
+	out = []
+	new_clause = True
+	for i, w in enumerate(words):
+		if not w:
+			out.append(w)
+			continue
+		last = i == len(words) - 1
+		if _keep_as_is(w):
+			res = w
+		elif mode == "sentence":
+			res = w.lower()
+			if new_clause:
+				res = _cap(res)
+		else:
+			lw = w.lower()
+			core = lw.strip("\"'\u201c\u201d\u2018\u2019()[]")
+			if new_clause or last or core not in SMALL_WORDS:
+				res = "-".join(_cap(x) for x in lw.split("-"))
+			else:
+				res = lw
+		out.append(res)
+		new_clause = w.endswith((":", "?", "!", "\u2014"))
+	return " ".join(out)
+
+
+def _cap(word: str) -> str:
+	for i, c in enumerate(word):
+		if c.isalpha():
+			return word[:i] + c.upper() + word[i + 1:]
+	return word
+
+
+# ---------------------------------------------------------------------------
 # Entry point
 # ---------------------------------------------------------------------------
 
@@ -1183,10 +2227,48 @@ _BUILDERS = {
 	"apa7": apa, "mla9": mla, "chicago18": chicago, "turabian9": turabian,
 	"asa7": asa, "harvard": harvard, "ama11": ama, "ieee": ieee, "acs": acs, "cse9": cse,
 }
+_EXTRA = {
+	"apa7": apa_x, "mla9": mla_x, "chicago18": chicago_x, "turabian9": lambda st, s: chicago_x(st, s, turabian=True),
+	"asa7": asa_x, "harvard": harvard_x, "ama11": ama_x, "ieee": ieee_x, "acs": acs_x, "cse9": cse_x,
+}
+_AUTHOR_DATE = {"chicago18ad": False, "turabian9ad": True}
+NUMBERED_STYLES = {"ama11": "{n}. ", "ieee": "[{n}] ", "acs": "({n}) ", "cse9": "{n}. "}
+LIST_HEADINGS = {
+	"apa7": "References", "mla9": "Works Cited", "chicago18": "Bibliography", "turabian9": "Bibliography",
+	"chicago18ad": "References", "turabian9ad": "References", "asa7": "REFERENCES", "harvard": "Reference list",
+	"ama11": "References", "ieee": "References", "acs": "References", "cse9": "References",
+}
+ENTRY_KEYS = ("apa_reference", "mla_works_cited", "chicago_bibliography", "ad_reference", "asa_reference",
+	"harvard_reference", "ama_reference", "ieee_reference", "acs_reference", "cse_reference")
 
 
-def build(style: str, source_type: str, values: dict[str, str]) -> Result:
-	if style not in _BUILDERS:
+def _list_entry(self) -> Output | None:
+	for o in self.outputs:
+		if o.key in ENTRY_KEYS:
+			return o
+	return None
+
+
+Result.list_entry = _list_entry
+
+
+def build(style: str, source_type: str, values: dict[str, str], number: int | None = None) -> Result:
+	if style not in _BUILDERS and style not in _AUTHOR_DATE:
 		raise CitationError("", f"Unknown style: {style}")
 	src = read_source(source_type, values)
-	return Result(style, source_type, _BUILDERS[style](source_type, src))
+	if style in _AUTHOR_DATE:
+		outputs = author_date(source_type, src, turabian=_AUTHOR_DATE[style])
+	elif source_type in BASE_TYPES:
+		outputs = _BUILDERS[style](source_type, src)
+	else:
+		outputs = _EXTRA[style](source_type, src)
+	if number is not None and style in NUMBERED_STYLES:
+		fmt = NUMBERED_STYLES[style]
+		for o in outputs:
+			if o.key in ENTRY_KEYS and o.parts:
+				o.parts[0].text = fmt.format(n=number)
+			elif o.parts and o.parts[0].sup:
+				o.parts[0].text = str(number)
+			elif o.key == "ieee_in_text":
+				o.parts[0].text = f"[{number}]"
+	return Result(style, source_type, outputs)

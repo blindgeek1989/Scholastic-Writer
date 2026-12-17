@@ -2,9 +2,9 @@
 # This file is covered by the GNU General Public License, version 2 or later.
 # See the file COPYING.txt for details.
 
-# Scholastic Writing: builds APA, MLA, and Chicago citations from simple
-# fields, explains how to write each one by hand, and copies them with
-# italics for Word.
+# Scholastic Writing: builds citations in twelve styles from simple fields,
+# explains how to write each one by hand, keeps a running bibliography, and
+# copies everything with its formatting for Word.
 
 import wx
 
@@ -21,6 +21,9 @@ config.conf.spec["scholasticWriting"] = {
 	"category": "string(default=all)",
 	"style": "string(default=apa7)",
 	"sourceType": "string(default=book)",
+	"focusResult": "boolean(default=True)",
+	"announceCategory": "boolean(default=True)",
+	"lookupEnabled": "boolean(default=True)",
 }
 
 
@@ -32,14 +35,25 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		super().__init__()
 		self._dialog = None
 		self._menuItem = None
+		self._settingsPanel = None
 		if globalVars.appArgs.secure:
 			return
+		from gui.settingsDialogs import NVDASettingsDialog
+		from .dialog import ScholasticWritingSettingsPanel
+		self._settingsPanel = ScholasticWritingSettingsPanel
+		NVDASettingsDialog.categoryClasses.append(ScholasticWritingSettingsPanel)
 		toolsMenu = gui.mainFrame.sysTrayIcon.toolsMenu
 		# Translators: item in the NVDA Tools menu.
 		self._menuItem = toolsMenu.Append(wx.ID_ANY, _("&Scholastic Writing citation builder..."))
 		gui.mainFrame.sysTrayIcon.Bind(wx.EVT_MENU, self._onMenu, self._menuItem)
 
 	def terminate(self):
+		if self._settingsPanel is not None:
+			from gui.settingsDialogs import NVDASettingsDialog
+			try:
+				NVDASettingsDialog.categoryClasses.remove(self._settingsPanel)
+			except ValueError:
+				pass
 		if self._menuItem is not None:
 			try:
 				gui.mainFrame.sysTrayIcon.toolsMenu.Remove(self._menuItem)

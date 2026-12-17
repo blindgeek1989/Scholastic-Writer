@@ -18,14 +18,14 @@ Never replace the file on a release that has already been submitted. The store c
 
 Open the Add-on registration form: https://github.com/nvaccess/addon-datastore/issues/new?template=registerAddon.yml
 
-| Field | What to enter for 0.2.0 |
+| Field | What to enter (0.3.0 shown) |
 | --- | --- |
-| Download URL | https://github.com/blindgeek1989/Scholastic-Writer/releases/download/v0.2.0/scholasticWriting-0.2.0.nvda-addon |
+| Download URL | https://github.com/blindgeek1989/Scholastic-Writer/releases/download/v0.3.0/scholasticWriting-0.3.0.nvda-addon |
 | Source URL | https://github.com/blindgeek1989/Scholastic-Writer |
 | Publisher | Aaron Linson |
 | Channel | stable |
 | License Name | GPL v2 |
-| License URL | https://github.com/blindgeek1989/Scholastic-Writer/blob/main/COPYING.txt |
+| License URL | https://www.gnu.org/licenses/gpl-2.0.html (the form fills this in) |
 
 For later versions, change the version number in the Download URL, in both the tag and the file name.
 

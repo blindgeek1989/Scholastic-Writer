@@ -24,10 +24,10 @@ for candidate in (HERE / "core", HERE.parent / "core"):
 		sys.path.insert(0, str(candidate))
 		break
 
-from citationPanel import CitationPanel  # noqa: E402
+from citationPanel import DEFAULTS, CitationPanel  # noqa: E402
 
 APP_NAME = "Scholastic Writing"
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 
 
 def settings_path() -> pathlib.Path:
@@ -88,6 +88,7 @@ class MainFrame(wx.Frame):
 
 		menubar = wx.MenuBar()
 		fileMenu = wx.Menu()
+		optionsItem = fileMenu.Append(wx.ID_PREFERENCES, "&Options...")
 		exitItem = fileMenu.Append(wx.ID_EXIT, "E&xit\tAlt+F4")
 		menubar.Append(fileMenu, "&File")
 		helpMenu = wx.Menu()
@@ -96,13 +97,16 @@ class MainFrame(wx.Frame):
 		menubar.Append(helpMenu, "&Help")
 		self.SetMenuBar(menubar)
 		self.Bind(wx.EVT_MENU, lambda e: self.Close(), exitItem)
+		self.Bind(wx.EVT_MENU, self.onOptions, optionsItem)
 		self.Bind(wx.EVT_MENU, self.onHelp, helpItem)
 		self.Bind(wx.EVT_MENU, self.onAbout, aboutItem)
 		self.SetAcceleratorTable(wx.AcceleratorTable([(wx.ACCEL_NORMAL, wx.WXK_F1, wx.ID_HELP)]))
 
 		outer = wx.Panel(self)
 		sizer = wx.BoxSizer(wx.VERTICAL)
-		self.panel = CitationPanel(outer, announce=self.announce, settings=JsonSettings(settings_path()))
+		self.settings = JsonSettings(settings_path())
+		self.panel = CitationPanel(outer, announce=self.announce, settings=self.settings,
+			bib_path=settings_path().parent / "bibliography.json")
 		sizer.Add(self.panel, flag=wx.ALL | wx.EXPAND, border=10)
 		outer.SetSizer(sizer)
 
@@ -119,10 +123,42 @@ class MainFrame(wx.Frame):
 		else:
 			self.announce("The help page is missing.")
 
+	def onOptions(self, evt):
+		dlg = OptionsDialog(self, self.settings)
+		if dlg.ShowModal() == wx.ID_OK:
+			dlg.save()
+			self.panel._apply_lookup_setting()
+			self.announce("Options saved.")
+		dlg.Destroy()
+
 	def onAbout(self, evt):
 		wx.MessageBox(
-			f"{APP_NAME} {VERSION}\n\nBuilds citations in ten styles and explains how to write each one by hand.\n\nBy Aaron Linson.",
+			f"{APP_NAME} {VERSION}\n\nBuilds citations in twelve styles, keeps a running bibliography, and explains how to write each citation by hand.\n\nBy Aaron Linson.",
 			f"About {APP_NAME}", wx.OK | wx.ICON_INFORMATION, self)
+
+
+class OptionsDialog(wx.Dialog):
+	"""The same three options the NVDA add-on has in NVDA's Settings."""
+
+	def __init__(self, parent, settings):
+		super().__init__(parent, title="Options")
+		self.settings = settings
+		sizer = wx.BoxSizer(wx.VERTICAL)
+		self.focusResult = wx.CheckBox(self, label="Move &focus to the first result after generating a citation")
+		self.announceCategory = wx.CheckBox(self, label="&Speak the list of styles when the category changes")
+		self.lookupEnabled = wx.CheckBox(self, label="Allow DOI and ISBN &lookups over the internet (Crossref and Open Library)")
+		for key, box in (("focusResult", self.focusResult), ("announceCategory", self.announceCategory), ("lookupEnabled", self.lookupEnabled)):
+			box.SetValue(bool(settings.get(key, DEFAULTS[key])))
+			sizer.Add(box, flag=wx.ALL, border=8)
+		sizer.Add(self.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), flag=wx.ALL | wx.ALIGN_RIGHT, border=8)
+		self.SetSizerAndFit(sizer)
+		self.CentreOnParent()
+		self.focusResult.SetFocus()
+
+	def save(self):
+		self.settings.set("focusResult", self.focusResult.GetValue())
+		self.settings.set("announceCategory", self.announceCategory.GetValue())
+		self.settings.set("lookupEnabled", self.lookupEnabled.GetValue())
 
 
 def main():

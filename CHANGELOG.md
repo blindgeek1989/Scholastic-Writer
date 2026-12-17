@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.0, 2026-12-17
+
+### Added
+- Running bibliography. Add sources as you go with Alt+A, then open the list with Alt+B. It shows every source in whatever style is selected, alphabetical or numbered, and copies the whole page with its heading, hanging indents, and line spacing. Sources can be removed, reordered, or loaded back into the form to fix. The list is saved between sessions.
+- DOI and ISBN lookup. Type a DOI or ISBN and press Alt+U to fill in the fields from Crossref or Open Library. The screen reader names any required fields still empty.
+- Seven new source types: chapter in an edited book, newspaper or magazine article, video, podcast episode, report, dissertation or thesis, and AI tool output such as ChatGPT. Every style supports all of them.
+- Chicago 18 and Turabian 9 author-date styles.
+- Fix title case button (Alt+X). Converts the title to sentence case or title case for the selected style and leaves acronyms alone.
+- Settings: an NVDA Settings panel, and File, Options in the app. Choose whether focus moves to the result, whether the category change speaks the style list, and whether lookups may use the internet.
+
+### Fixed
+- APA books and journal articles now show the year only, even if a full date is entered.
+
 ## 0.2.0, 2026-12-17
 
 ### Added
